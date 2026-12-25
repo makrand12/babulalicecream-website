@@ -18,11 +18,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;600;700;800&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;600;700;800&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=Tiro+Devanagari+Marathi&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "Organization", "name": "Babulal Ice Cream", "url": "https://www.babulalicecream.com/", "logo": "https://www.babulalicecream.com/assets/img/logo.png", "foundingDate": "1968", "foundingLocation": "Warora, Maharashtra", "email": "babulalicecream@gmail.com", "sameAs": ["https://www.instagram.com/babulal_icecream_nagpur/", "https://www.instagram.com/babulal_icecream_warora/", "https://www.facebook.com/p/Babulal-Icecream-Parlour-Nagpur-61573640438046/"], "subOrganization": [{"@type": "IceCreamShop", "name": "Babulal Ice Cream, Warora (main branch)", "telephone": "+91-9028173111", "address": {"@type": "PostalAddress", "streetAddress": "Gandhi Chowk", "addressLocality": "Warora", "postalCode": "442907", "addressRegion": "Maharashtra", "addressCountry": "IN"}}, {"@type": "IceCreamShop", "name": "Babulal Ice Cream, Nagpur", "telephone": "+91-8208185013", "address": {"@type": "PostalAddress", "streetAddress": "Opp. Shri Ganesh Sagar Restaurant, Coffee House Square, Dharampeth", "addressLocality": "Nagpur", "postalCode": "440010", "addressRegion": "Maharashtra", "addressCountry": "IN"}}, {"@type": "IceCreamShop", "name": "Babulal Ice Cream, Wardha", "telephone": "+91-9823972286", "address": {"@type": "PostalAddress", "streetAddress": "Beside Dr. Mahajan (Jangale), near Bank of Baroda, Indira Market Road", "addressLocality": "Wardha", "postalCode": "442001", "addressRegion": "Maharashtra", "addressCountry": "IN"}}, {"@type": "IceCreamShop", "name": "Babulal Ice Cream, Chandrapur", "telephone": "+91-9503720295", "address": {"@type": "PostalAddress", "streetAddress": "Dhanraj Plaza, Main Road near Azad Garden, Bazar Ward", "addressLocality": "Chandrapur", "postalCode": "442402", "addressRegion": "Maharashtra", "addressCountry": "IN"}}, {"@type": "IceCreamShop", "name": "Babulal Ice Cream, Wani", "telephone": "+91-9021670765", "address": {"@type": "PostalAddress", "streetAddress": "Jata Shankar Chowk, near Punjab National Bank", "addressLocality": "Wani", "postalCode": "445304", "addressRegion": "Maharashtra", "addressCountry": "IN"}}, {"@type": "IceCreamShop", "name": "Babulal Ice Cream, Yavatmal", "telephone": "+91-8275057257", "address": {"@type": "PostalAddress", "streetAddress": "Near Lokmat Office, Gandhi Chowk", "addressLocality": "Yavatmal", "postalCode": "445001", "addressRegion": "Maharashtra", "addressCountry": "IN"}}, {"@type": "IceCreamShop", "name": "Babulal Ice Cream, Pandharkawada", "telephone": "+91-9225090345", "address": {"@type": "PostalAddress", "streetAddress": "Plot No. 68, Sheet No. 10, opposite Gopal Krushna Mandir", "addressLocality": "Pandharkawada", "postalCode": "445302", "addressRegion": "Maharashtra", "addressCountry": "IN"}}]}
   </script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
   <script src="menu-config.js"></script>
   <script src="outlets.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -90,7 +91,7 @@
     </svg>
     <div class="badge-spin" aria-hidden="true">
       <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"/></defs>
-        <text><textPath href="#circ">NO PALM OIL · PURE MILK · NO PALM OIL · PURE MILK ·</textPath></text></svg>
+        <text><textPath href="#circ" textLength="458" lengthAdjust="spacing">PURE MILK · NO PALM OIL · PURE MILK · NO PALM OIL · </textPath></text></svg>
       <span>100%<br>milk</span>
     </div>
   </div>
@@ -152,29 +153,199 @@
 
 </section>
 
-<!-- THE HANDS BEHIND EVERY SCOOP -->
-<section class="hands" id="family">
+<!-- MADE BY HAND: the kancha machine, the adkitta, the women of the family -->
+<section class="made" id="family">
   <div class="slivers" aria-hidden="true"></div>
-  <div class="hands-inner">
-    <p class="eyebrow">The women of the Babulal family</p>
-    <h2>The hands behind <em>every scoop.</em></h2>
-    <p class="hands-lede">Long before the shutters go up, the day has already begun at home. The women of the Chaudhari family finish their household work first, and then they come and help in the business. They have done it for three generations, quietly, every single day.</p>
-    <div class="hands-grid">
-      <figure class="aaji">
-        <div class="aaji-art" aria-hidden="true">
-          <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="104" fill="#fff"/><circle cx="110" cy="110" r="104" fill="none" stroke="#e8006f" stroke-width="3" stroke-dasharray="4 7"/>
-            <g transform="translate(110 120)"><ellipse rx="70" ry="22" fill="#c98a4b"/><ellipse rx="70" ry="18" cy="-4" fill="#e3ad6e"/>
-              <g fill="#f4e3c0" stroke="#d9bf8f" stroke-width="1.5"><path d="M-46 -12 q10 -10 22 0 q-11 8 -22 0z"/><path d="M-18 -16 q10 -10 22 0 q-11 8 -22 0z"/><path d="M12 -12 q10 -10 22 0 q-11 8 -22 0z"/><path d="M-30 -2 q10 -10 22 0 q-11 8 -22 0z"/><path d="M2 -2 q10 -10 22 0 q-11 8 -22 0z"/></g>
-              <g fill="#9fc35a"><rect x="30" y="-6" width="12" height="4" rx="2" transform="rotate(20 36 -4)"/><rect x="-54" y="-4" width="10" height="4" rx="2" transform="rotate(-25 -49 -2)"/><rect x="40" y="-18" width="10" height="4" rx="2"/></g>
-              <path d="M-80 -62 L-20 -26" stroke="#8a92b8" stroke-width="8" stroke-linecap="round"/><path d="M-96 -72 L-78 -61" stroke="#223885" stroke-width="12" stroke-linecap="round"/></g></svg>
+  <div class="made-in">
+    <p class="eyebrow">Made by hand · since 1968</p>
+    <h2>Before machines, there were <em>hands.</em></h2>
+    <p class="lede">Babulal began with a wooden churn, a block of ice and a family that worked together. Some of that work is still done the old way, at home, by the women of the Chaudhari family.</p>
+
+    <div class="duo">
+      <!-- 1. the kancha machine -->
+      <article class="story-card churn">
+        <div class="art stage" id="kancha3d" aria-hidden="true"><span class="hint3d">Drag to turn</span>
+          <svg viewBox="0 0 360 440" role="img">
+            <defs>
+              <linearGradient id="stave" x1="0" x2="1"><stop offset="0" stop-color="#7a4a24"/><stop offset=".45" stop-color="#b07a45"/><stop offset=".55" stop-color="#c08a52"/><stop offset="1" stop-color="#6d3f1d"/></linearGradient>
+              <linearGradient id="stave2" x1="0" x2="1"><stop offset="0" stop-color="#6b3e1c"/><stop offset=".5" stop-color="#a26c3a"/><stop offset="1" stop-color="#5e3417"/></linearGradient>
+              <linearGradient id="tubShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+              <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5f6b"/><stop offset=".35" stop-color="#9aa0ad"/><stop offset=".6" stop-color="#3d414b"/><stop offset="1" stop-color="#22252c"/></linearGradient>
+              <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#8d939f"/><stop offset=".35" stop-color="#f2f4f8"/><stop offset=".55" stop-color="#c4c9d2"/><stop offset="1" stop-color="#6c727e"/></linearGradient>
+              <radialGradient id="lid" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd4dc"/><stop offset="1" stop-color="#7d8390"/></radialGradient>
+              <linearGradient id="castIron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4a"/><stop offset=".4" stop-color="#1c1f26"/><stop offset="1" stop-color="#0d0f13"/></linearGradient>
+              <radialGradient id="knob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e2a96b"/><stop offset=".6" stop-color="#9b5f2e"/><stop offset="1" stop-color="#5a3015"/></radialGradient>
+              <clipPath id="tubClip"><path d="M70 150 L290 150 L272 392 Q180 404 88 392 Z"/></clipPath>
+            </defs>
+            <!-- floor shadow -->
+            <ellipse cx="180" cy="402" rx="140" ry="16" fill="#000" opacity=".35"/>
+            <!-- melted salty water -->
+            <ellipse cx="248" cy="404" rx="40" ry="6" fill="#9cc2e8" opacity=".35"/>
+            <g class="tub">
+              <!-- staves -->
+              <g clip-path="url(#tubClip)">
+                <rect x="60" y="140" width="240" height="270" fill="url(#stave2)"/>
+                <g>
+                  <rect x="60" y="140" width="30" height="270" fill="url(#stave)"/><rect x="90" y="140" width="30" height="270" fill="url(#stave2)"/>
+                  <rect x="120" y="140" width="30" height="270" fill="url(#stave)"/><rect x="150" y="140" width="30" height="270" fill="url(#stave2)"/>
+                  <rect x="180" y="140" width="30" height="270" fill="url(#stave)"/><rect x="210" y="140" width="30" height="270" fill="url(#stave2)"/>
+                  <rect x="240" y="140" width="30" height="270" fill="url(#stave)"/><rect x="270" y="140" width="30" height="270" fill="url(#stave2)"/>
+                </g>
+                <!-- grain -->
+                <g fill="none" stroke="#3e2210" stroke-opacity=".28" stroke-width="1.2">
+                  <path d="M76 150 C80 210 72 260 79 330 S82 380 80 400"/><path d="M104 150 C100 220 110 270 103 340 S106 380 104 400"/>
+                  <path d="M133 150 C138 200 128 260 135 320 S130 380 134 400"/><path d="M164 150 C160 230 170 280 162 350 S166 390 165 400"/>
+                  <path d="M195 150 C200 210 190 270 197 330 S193 390 196 400"/><path d="M224 150 C220 230 230 270 223 340 S228 380 225 400"/>
+                  <path d="M254 150 C258 200 249 270 256 330 S251 390 255 400"/><path d="M282 150 C278 220 286 280 280 350"/>
+                  <ellipse cx="140" cy="300" rx="6" ry="10" stroke-opacity=".35"/><ellipse cx="236" cy="230" rx="5" ry="8" stroke-opacity=".35"/>
+                </g>
+                <rect x="60" y="140" width="240" height="270" fill="url(#tubShade)"/>
+                <!-- wet streak -->
+                <path d="M250 300 C252 330 248 360 252 392" stroke="#cfe6ff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+              </g>
+              <!-- iron hoops -->
+              <path d="M71 172 Q180 190 289 172 L288 186 Q180 204 72 186 Z" fill="url(#iron)"/>
+              <path d="M76 262 Q180 280 284 262 L283 278 Q180 296 77 278 Z" fill="url(#iron)"/>
+              <path d="M84 360 Q180 378 276 360 L275 376 Q180 394 85 376 Z" fill="url(#iron)"/>
+              <g fill="#d9dde5"><circle cx="96" cy="181" r="2.4"/><circle cx="264" cy="181" r="2.4"/><circle cx="100" cy="272" r="2.4"/><circle cx="260" cy="272" r="2.4"/><circle cx="106" cy="370" r="2.4"/><circle cx="254" cy="370" r="2.4"/></g>
+              <!-- drain cork -->
+              <ellipse cx="258" cy="340" rx="7" ry="9" fill="#c49a62" stroke="#6b4423" stroke-width="2"/>
+              <!-- rim -->
+              <ellipse cx="180" cy="150" rx="111" ry="26" fill="#4a2a12"/>
+              <ellipse cx="180" cy="150" rx="104" ry="22" fill="#d9ecff"/>
+              <!-- crushed ice and rock salt -->
+              <g>
+                <path d="M86 150 l14 -9 l16 4 l-4 13 l-18 3z" fill="#f4faff" stroke="#b9d6f2"/><path d="M112 162 l12 -12 l18 6 l-6 12z" fill="#e7f3ff" stroke="#b9d6f2"/>
+                <path d="M236 158 l14 -14 l20 6 l-8 14z" fill="#f4faff" stroke="#b9d6f2"/><path d="M256 146 l18 -6 l10 10 l-14 8z" fill="#e2f0ff" stroke="#b9d6f2"/>
+                <path d="M100 140 l20 -4 l8 8 l-16 6z" fill="#ffffff" stroke="#c7dff5"/><path d="M226 136 l18 -2 l6 8 l-18 4z" fill="#ffffff" stroke="#c7dff5"/>
+                <g fill="#ffffff"><circle cx="130" cy="150" r="2.2"/><circle cx="142" cy="164" r="1.8"/><circle cx="222" cy="164" r="2"/><circle cx="246" cy="140" r="1.6"/><circle cx="96" cy="160" r="1.8"/><circle cx="270" cy="160" r="2"/><circle cx="118" cy="138" r="1.4"/></g>
+              </g>
+              <!-- metal can (lid) -->
+              <ellipse cx="180" cy="146" rx="52" ry="13" fill="#5c626e"/>
+              <path d="M128 132 L232 132 L232 146 Q180 160 128 146 Z" fill="url(#steel)"/>
+              <ellipse cx="180" cy="132" rx="52" ry="12" fill="url(#lid)"/>
+              <ellipse cx="180" cy="130" rx="14" ry="4" fill="#9aa0ad"/>
+              <!-- frost on the can -->
+              <path d="M132 136 q8 6 0 10 M226 136 q-8 6 0 10" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+              <!-- cast iron frame across the top -->
+              <path d="M62 146 L70 112 Q180 92 292 108 L298 146 L286 146 L282 122 Q180 108 80 126 L76 146 Z" fill="url(#castIron)"/>
+              <path d="M74 118 Q180 99 290 114" stroke="#7a808c" stroke-width="2" fill="none" opacity=".7"/>
+              <!-- gear housing -->
+              <rect x="262" y="94" width="48" height="48" rx="10" fill="url(#castIron)"/>
+              <g class="gear"><circle cx="286" cy="118" r="17" fill="#2b2f37" stroke="#6b717d" stroke-width="2" stroke-dasharray="4 3"/></g>
+              <circle cx="292" cy="118" r="7" fill="#c8ccd4" stroke="#41454f" stroke-width="2"/>
+              <!-- crank -->
+              <g class="crank">
+                <path d="M292 118 L292 52" stroke="url(#iron)" stroke-width="9" stroke-linecap="round"/>
+                <path d="M292 118 L292 52" stroke="#c8ccd4" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+                <g class="handle-grip"><rect x="280" y="26" width="24" height="40" rx="11" fill="url(#knob)"/><path d="M286 34 v22" stroke="#f3c48d" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>
+              </g>
+              <!-- paper tag -->
+              <g class="tag">
+                <path d="M118 96 L112 112" stroke="#d8c39b" stroke-width="1.5"/>
+                <path d="M96 112 h34 l8 10 l-8 10 h-34z" fill="#fff6dc" stroke="#cdb688"/>
+                <circle cx="132" cy="122" r="2" fill="#cdb688"/>
+                <text x="100" y="120" font-family="Kalam, cursive" font-size="8.5" fill="#6b4a1f">Old Vanilla</text>
+                <text x="104" y="129" font-family="Kalam, cursive" font-size="8" fill="#e8006f">1968</text>
+              </g>
+            </g>
+            <!-- cold vapour -->
+            <g class="vapour" fill="none" stroke="#e8f3ff" stroke-width="5" stroke-linecap="round">
+              <path d="M160 118 c-10 -14 10 -22 0 -38"/><path d="M196 116 c10 -14 -10 -24 2 -40"/><path d="M178 112 c-8 -12 8 -20 -2 -34"/>
+            </g>
+            <!-- sparkles -->
+            <g fill="#ffffff"><path class="sparkle" d="M60 120 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3z"/><path class="sparkle" d="M318 200 l2 -7 l2 7 l7 2 l-7 2 l-2 7 l-2 -7 l-7 -2z"/><path class="sparkle" d="M40 260 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z"/></g>
+            <!-- salty drip from the cork -->
+            <ellipse class="drip" cx="258" cy="352" rx="3" ry="4.5" fill="#bfe0ff"/>
+          </svg>
         </div>
-        <blockquote>To this day, every dry fruit that goes into a Babulal scoop is cut by hand by <b>Smt. Kasubai Babulalji Chaudhari</b>, the founder's wife.</blockquote>
-        <figcaption>Every almond, every pista, every kaju: hand cut at home, the way it was done in 1968.</figcaption>
-      </figure>
-      <div class="hands-names">
-        <div class="gen-row"><span class="gen-tag">Second generation</span><p>Anita Chaudhari · Kavita Chaudhari · Rashi Chaudhari</p></div>
-        <div class="gen-row"><span class="gen-tag">Third generation</span><p>Dr. Lakshita Chaudhari · Shravani Chaudhari · Vedika Chaudhari</p></div>
-        <p class="hands-close">Their work is rarely seen at the counter. But the taste Warora remembers carries their care in it. This page is our thank-you.</p>
+        <div class="txt">
+          <p class="yr">1968 · Gandhi Chowk</p>
+          <h3>Old Vanilla, churned by hand.</h3>
+          <p>Babulal's first ice cream was Old Vanilla, made in a <b>kancha</b> machine: a wooden tub packed with ice and salt, a metal can of milk inside, and a handle turned round and round, by hand, until the ice cream set. Old Vanilla is still on our menu today.</p>
+        </div>
+      </article>
+
+      <!-- 2. the board -->
+      <article class="story-card board">
+        <div class="art stage" id="adkitta3d" aria-hidden="true"><span class="hint3d">Drag to turn</span>
+          <svg viewBox="20 120 370 160">
+            <defs>
+              <linearGradient id="boardTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9b77d"/><stop offset=".5" stop-color="#d49a5a"/><stop offset="1" stop-color="#b57a3e"/></linearGradient>
+              <linearGradient id="boardSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6130"/><stop offset="1" stop-color="#6b3e1a"/></linearGradient>
+              <radialGradient id="almond" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#c48a5a"/><stop offset=".6" stop-color="#94562a"/><stop offset="1" stop-color="#6a3615"/></radialGradient>
+              <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cfd5de"/><stop offset=".7" stop-color="#9aa2af"/><stop offset="1" stop-color="#e9edf2"/></linearGradient>
+              <linearGradient id="kHandle" x1="0" x2="1"><stop offset="0" stop-color="#4a2a12"/><stop offset=".5" stop-color="#7d4c22"/><stop offset="1" stop-color="#3c210d"/></linearGradient>
+              <radialGradient id="bowl" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#f7f1e6"/><stop offset=".7" stop-color="#d8cdb8"/><stop offset="1" stop-color="#a89a80"/></radialGradient>
+            </defs>
+            <ellipse cx="200" cy="262" rx="176" ry="14" fill="#7a4a24" opacity=".22"/>
+            <!-- board -->
+            <path d="M30 210 Q30 186 70 180 L330 168 Q372 168 372 192 L372 214 Q372 238 330 240 L70 252 Q30 252 30 232 Z" fill="url(#boardSide)"/>
+            <path d="M30 210 Q30 186 70 180 L330 168 Q372 168 372 192 Q372 214 330 216 L70 228 Q30 230 30 210 Z" fill="url(#boardTop)"/>
+            <g fill="none" stroke="#8a5428" stroke-opacity=".3" stroke-width="1.3"><path d="M60 200 C140 192 220 196 340 186"/><path d="M58 212 C150 204 240 210 352 198"/><path d="M80 222 C160 216 260 214 336 208"/></g>
+            <circle cx="350" cy="190" r="6" fill="#6b3e1a" opacity=".7"/>
+            <!-- brass bowl of whole almonds -->
+            <ellipse cx="96" cy="176" rx="56" ry="16" fill="#8a6a2a"/>
+            <path d="M40 176 Q44 214 96 216 Q148 214 152 176 Z" fill="#c9a24a"/>
+            <path d="M44 182 Q60 206 96 208" stroke="#f3dc8c" stroke-width="4" fill="none" opacity=".6"/>
+            <g>
+              <ellipse cx="74" cy="168" rx="11" ry="6" fill="url(#almond)" transform="rotate(-20 74 168)"/><ellipse cx="92" cy="164" rx="11" ry="6" fill="url(#almond)" transform="rotate(10 92 164)"/>
+              <ellipse cx="110" cy="168" rx="11" ry="6" fill="url(#almond)" transform="rotate(-8 110 168)"/><ellipse cx="128" cy="172" rx="10" ry="5.5" fill="url(#almond)" transform="rotate(24 128 172)"/>
+              <ellipse cx="84" cy="176" rx="10" ry="5.5" fill="url(#almond)" transform="rotate(30 84 176)"/><ellipse cx="102" cy="176" rx="11" ry="6" fill="url(#almond)" transform="rotate(-25 102 176)"/>
+              <ellipse cx="66" cy="178" rx="9" ry="5" fill="url(#almond)"/><ellipse cx="120" cy="180" rx="9" ry="5" fill="url(#almond)" transform="rotate(-12 120 180)"/>
+              <g stroke="#5a2c10" stroke-opacity=".45" stroke-width="1" fill="none"><path d="M68 166 q6 -2 12 2"/><path d="M86 162 q6 0 12 4"/><path d="M104 166 q6 -2 12 2"/></g>
+            </g>
+            <!-- pista on the board -->
+            <g>
+              <ellipse cx="160" cy="214" rx="9" ry="5" fill="#9fc35a" transform="rotate(-15 160 214)"/><ellipse cx="176" cy="220" rx="8" ry="4.5" fill="#86ad44" transform="rotate(20 176 220)"/>
+              <ellipse cx="148" cy="222" rx="8" ry="4.5" fill="#b4d46e"/>
+            </g>
+            <!-- pile of cut slivers -->
+            <g>
+              <path d="M210 206 q9 -6 18 0 q-9 4 -18 0z" fill="#f7ecd2" stroke="#d8c19a"/><path d="M226 210 q9 -6 18 0 q-9 4 -18 0z" fill="#f2e3c1" stroke="#d8c19a"/>
+              <path d="M218 214 q9 -6 18 0 q-9 4 -18 0z" fill="#f7ecd2" stroke="#d8c19a"/><path d="M238 204 q9 -6 18 0 q-9 4 -18 0z" fill="#efe0bd" stroke="#d8c19a"/>
+              <path d="M202 214 q9 -6 18 0 q-9 4 -18 0z" fill="#f2e3c1" stroke="#d8c19a"/><path d="M232 216 q9 -6 18 0 q-9 4 -18 0z" fill="#f7ecd2" stroke="#d8c19a"/>
+              <rect x="246" y="210" width="12" height="3.5" rx="2" fill="#9fc35a" transform="rotate(18 252 212)"/><rect x="212" y="200" width="11" height="3.5" rx="2" fill="#86ad44" transform="rotate(-22 218 202)"/>
+              <rect x="224" y="220" width="12" height="3.5" rx="2" fill="#b4d46e" transform="rotate(8 230 222)"/>
+            </g>
+            <!-- almond being cut -->
+            <ellipse cx="292" cy="196" rx="15" ry="8" fill="url(#almond)" transform="rotate(-6 292 196)"/>
+            <!-- flying slivers -->
+            <path class="fly" style="--dx:-40px;--dy:-26px" d="M286 192 q8 -5 16 0 q-8 4 -16 0z" fill="#f7ecd2"/>
+            <path class="fly" style="--dx:-56px;--dy:-10px" d="M290 196 q8 -5 16 0 q-8 4 -16 0z" fill="#f2e3c1"/>
+            <path class="fly" style="--dx:-30px;--dy:-40px" d="M288 194 q8 -5 16 0 q-8 4 -16 0z" fill="#efe0bd"/>
+            <!-- knife -->
+            <g class="knife">
+              <path d="M300 150 L230 184 Q222 190 230 194 L316 174 Z" fill="url(#blade)" stroke="#8b93a0" stroke-width="1"/>
+              <path d="M236 189 L314 172" stroke="#ffffff" stroke-width="1.5" opacity=".8"/>
+              <path d="M300 150 L316 174 L372 150 Q384 144 378 136 L366 130 Z" fill="url(#kHandle)"/>
+              <circle cx="336" cy="150" r="2.5" fill="#d8b98a"/><circle cx="356" cy="142" r="2.5" fill="#d8b98a"/>
+            </g>
+            <!-- steel bowl of finished slivers -->
+            <ellipse cx="318" cy="236" rx="40" ry="11" fill="#7d8592"/>
+            <path d="M278 236 Q282 262 318 264 Q354 262 358 236 Z" fill="url(#bowl)"/>
+            <g><path d="M300 232 q8 -5 16 0 q-8 4 -16 0z" fill="#f7ecd2" stroke="#d8c19a"/><path d="M316 230 q8 -5 16 0 q-8 4 -16 0z" fill="#f2e3c1" stroke="#d8c19a"/><rect x="330" y="232" width="10" height="3" rx="1.5" fill="#9fc35a"/></g>
+          </svg>
+        </div>
+        <div class="txt">
+          <p class="yr">Every day · at home</p>
+          <h3>Every dry fruit, cut with an adkitta.</h3>
+          <p>To this day, <b>Smt. Kasubai Babulalji Chaudhari</b>, the founder's wife, cuts all our dry fruits herself, by hand, with an <b>adkitta</b>: every almond, every pista, every kaju that goes into a Babulal scoop.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 3. the women -->
+    <div class="women">
+      <div>
+        <h3>The women who keep it all going.</h3>
+        <p>Every day, the women of the Chaudhari family finish the work of the home first, and then they come and help run the business. They have done it for three generations, quietly, without ever asking to be seen. Their work is rarely at the counter, but you can taste it in every scoop.</p>
+        <p class="thanks">Thank you, for everything.<small>from all of us at Babulal</small></p>
+      </div>
+      <div class="gen">
+        <div><p class="gen-label">The founder's wife</p><div class="people"><span class="person matri"><i style="--c:#ffd200;color:#16245a">K</i><span>Smt. Kasubai Babulalji Chaudhari<small>Cuts every dry fruit by hand, with an adkitta</small></span></span></div></div>
+        <div><p class="gen-label">Second generation</p><div class="people"><span class="person"><i style="--c:#e8006f">A</i>Anita Chaudhari</span><span class="person"><i style="--c:#223885">K</i>Kavita Chaudhari</span><span class="person"><i style="--c:#9fc35a">R</i>Rashi Chaudhari</span></div></div>
+        <div><p class="gen-label">Third generation</p><div class="people"><span class="person"><i style="--c:#f2a71b">L</i>Dr. Lakshita Chaudhari</span><span class="person"><i style="--c:#e8006f">S</i>Shravani Chaudhari</span><span class="person"><i style="--c:#223885">V</i>Vedika Chaudhari</span></div></div>
       </div>
     </div>
   </div>

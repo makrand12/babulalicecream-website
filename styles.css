@@ -71,7 +71,7 @@ h2 em,h1 em{font-style:italic;font-weight:600}
 .cone-svg .drip{transform-box:fill-box;transform-origin:50% 0}
 .badge-spin{position:absolute;right:4%;top:6%;width:150px;height:150px;display:grid;place-items:center}
 .badge-spin svg{position:absolute;inset:0;animation:spin 16s linear infinite}
-.badge-spin text{font:800 15.5px var(--body);letter-spacing:2.6px;fill:var(--navy)}
+.badge-spin text{font:800 14px var(--body);letter-spacing:0;fill:var(--navy)}
 .badge-spin span{width:86px;height:86px;border-radius:50%;background:var(--gold);display:grid;place-items:center;text-align:center;font:900 1.05rem/1 var(--display);color:var(--ink);box-shadow:0 10px 30px -10px rgba(245,184,0,.9)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sprinkles{position:absolute;inset:0;pointer-events:none;z-index:1}
@@ -315,7 +315,7 @@ mark{background:linear-gradient(transparent 55%,rgba(255,80,80,.0) 55%);color:in
   .cone-svg{width:min(250px,60vw)}
   .badge-spin{width:112px;height:112px;right:2%;top:0}
   .badge-spin span{width:64px;height:64px;font-size:.85rem}
-  .badge-spin text{font-size:14px}
+  .badge-spin text{font-size:13px}
   .paper-cols{grid-template-columns:1fr}
   .paper-photo{max-width:280px;margin:0 auto}
   .paper-text{columns:1}
@@ -411,3 +411,94 @@ mark{background:linear-gradient(transparent 55%,rgba(255,80,80,.0) 55%);color:in
 .call-pop .round{width:40px;height:40px;margin-left:auto;box-shadow:none;background:var(--cream)}
 .call-pop small{color:#7a83a8}
 @keyframes popIn{from{transform:translateY(20px) scale(.9);opacity:0}}
+
+/* ===== made by hand (kancha machine, adkitta, the women of the family) ===== */
+:root{--hand:'Kalam','Comic Sans MS',cursive}
+
+.made{position:relative;overflow:hidden;background:radial-gradient(900px 500px at 10% 0%,#ffe9c7 0,rgba(255,233,199,0) 60%),radial-gradient(900px 600px at 100% 100%,#ffdbe9 0,rgba(255,219,233,0) 60%),#fff6ea;padding:110px 0 110px}
+.made-in{max-width:1200px;margin:0 auto;padding:0 24px;position:relative}
+.made h2{font:900 clamp(2.4rem,5.6vw,4.4rem)/1.02 var(--display);font-variation-settings:"SOFT" 100;color:var(--ink);max-width:900px}
+.made h2 em{font-style:italic;font-weight:600;color:var(--pink)}
+.made .lede{max-width:720px;margin-top:18px;font-size:1.15rem;line-height:1.65;color:#40384f}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:54px}
+.story-card{position:relative;border-radius:34px;overflow:hidden;min-height:560px;display:flex;flex-direction:column;box-shadow:0 40px 80px -40px rgba(22,36,90,.55)}
+.story-card .art{position:relative;flex:1;display:grid;place-items:center;padding:30px 20px 0}
+.story-card .art svg{width:min(380px,92%);height:auto;overflow:visible}
+.board .art svg{width:min(520px,100%)}
+.story-card .txt{padding:26px 34px 34px}
+.story-card .yr{font:900 1rem var(--body);letter-spacing:.2em;text-transform:uppercase}
+.story-card h3{font:800 clamp(1.7rem,2.6vw,2.3rem)/1.1 var(--display);margin:8px 0 10px}
+.story-card p{font-size:1.03rem;line-height:1.6}
+.churn{background:linear-gradient(170deg,#24386f,#0f1a45 70%);color:#fff}
+.churn .yr{color:var(--gold)}
+.churn p{color:#d7ddf6}
+.board{background:linear-gradient(170deg,#fffaf2,#ffe9d0);color:var(--ink)}
+.board .yr{color:var(--pink)}
+.board p{color:#4b4157}
+.board p b{color:var(--pink)}
+
+.women{margin-top:34px;border-radius:34px;background:#fff;box-shadow:0 30px 70px -40px rgba(22,36,90,.45);padding:40px 40px 36px;display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.women h3{font:800 clamp(1.6rem,2.4vw,2.2rem)/1.1 var(--display);color:var(--navy)}
+.women p{margin-top:12px;font-size:1.05rem;line-height:1.65;color:#40384f}
+.thanks{font:700 1.7rem/1.2 var(--hand);color:var(--pink);margin-top:18px;transform:rotate(-2deg);display:inline-block}
+.thanks small{display:block;font:400 1.05rem var(--hand);color:#7a6a55;margin-top:2px}
+.gen{display:grid;gap:18px}
+.gen-label{font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8a7f9b;margin-bottom:10px}
+.people{display:flex;flex-wrap:wrap;gap:12px}
+.person{display:flex;align-items:center;gap:10px;background:#fff8ef;border:1px solid #f1dfc5;border-radius:999px;padding:6px 16px 6px 6px;font-weight:700;color:var(--ink)}
+.person:hover{transform:translateY(-3px) rotate(-1deg)}
+.person i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 1rem var(--display);font-style:normal;color:#fff;background:var(--c,#e8006f);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.person.matri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.person.matri small{display:block;font-weight:600;font-size:.75rem;color:#c9d1f5}
+
+/* falling slivers */
+.slivers i{position:absolute;top:-30px;width:16px;height:6px;border-radius:50% 50% 45% 45%;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(120vh) rotate(540deg)}}
+
+/* ===== churner animation ===== */
+.crank{transform-box:view-box;transform-origin:292px 118px;animation:turn 2.6s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.handle-grip{transform-box:fill-box;transform-origin:center;animation:counter 2.6s linear infinite}
+@keyframes counter{to{transform:rotate(-360deg)}}
+.gear{transform-box:fill-box;transform-origin:center;animation:turn 2.6s linear infinite}
+.vapour path{animation:vap 4s ease-in-out infinite;opacity:0}
+.vapour path:nth-child(2){animation-delay:1.3s}.vapour path:nth-child(3){animation-delay:2.6s}
+@keyframes vap{0%{opacity:0;transform:translateY(10px)}30%{opacity:.55}100%{opacity:0;transform:translateY(-40px)}}
+.drip{animation:drip 3.2s ease-in infinite;transform-box:fill-box}
+@keyframes drip{0%,55%{transform:translateY(0);opacity:0}60%{opacity:.9}100%{transform:translateY(46px);opacity:0}}
+.tub{animation:rock 1.3s ease-in-out infinite;transform-origin:180px 400px;transform-box:view-box}
+@keyframes rock{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+.sparkle{animation:spark 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.sparkle:nth-of-type(2){animation-delay:.8s}.sparkle:nth-of-type(3){animation-delay:1.6s}
+@keyframes spark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+.tag{transform-box:view-box;transform-origin:118px 96px;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+/* ===== board animation ===== */
+.knife{transform-box:view-box;transform-origin:300px 150px;animation:chop 1.2s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes chop{0%,100%{transform:rotate(-14deg) translateY(-10px)}45%{transform:rotate(2deg) translateY(4px)}55%{transform:rotate(2deg) translateY(4px)}}
+.fly{animation:fly 1.2s ease-out infinite;transform-box:fill-box;opacity:0}
+.fly:nth-of-type(2){animation-delay:.05s}.fly:nth-of-type(3){animation-delay:.1s}
+@keyframes fly{0%,44%{opacity:0;transform:translate(0,0) rotate(0)}50%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(200deg)}}
+
+
+.stage{height:400px;padding:0 !important;place-items:stretch !important}
+.stage .stage3d{width:100% !important;height:100% !important;display:block;cursor:grab;touch-action:pan-y}
+.stage .stage3d:active{cursor:grabbing}
+.stage.is-3d>svg{display:none}
+.stage>svg{place-self:center}
+.hint3d{position:absolute;right:16px;top:14px;font:700 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;pointer-events:none;opacity:0;transition:opacity .4s}
+.board .hint3d{background:rgba(34,56,133,.08);color:#223885}
+.is-3d .hint3d{opacity:1}
+@media (max-width:960px){.stage{height:330px}}
+
+@media (max-width:960px){.duo{grid-template-columns:1fr}.women{grid-template-columns:1fr;padding:28px}.story-card{min-height:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+
+.made .tree{margin-top:70px}
+.made .tree .tree-title{max-width:none}
+.thanks{clip-path:inset(0 0 0 0)}
+.made h2 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.made h2 .w>span{display:inline-block}
+.duo{perspective:1200px}

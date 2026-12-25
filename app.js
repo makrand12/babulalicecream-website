@@ -320,7 +320,15 @@
     for (let i = 0; i < 34; i++) html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--c:' + cols[i % cols.length] + ';--r:' + Math.round(Math.random() * 180) + 'deg;--w:' + (10 + Math.round(Math.random() * 10)) + 'px" data-depth="' + (0.2 + Math.random()).toFixed(2) + '"></i>';
     sp.innerHTML = html;
     const sl = $('.slivers');
-    if (sl) { let h = ''; for (let i = 0; i < 26; i++) h += '<i style="left:' + (2 + Math.random() * 96).toFixed(1) + '%;top:' + (-8 + Math.random() * 60).toFixed(1) + '%;--c:' + (i % 3 === 0 ? '#9fc35a' : i % 3 === 1 ? '#f1dfbb' : '#e0b98a') + ';--r:' + Math.round(Math.random() * 180) + 'deg;--w:' + (12 + Math.round(Math.random() * 12)) + 'px"></i>'; sl.innerHTML = h; }
+    if (sl) { let h = ''; for (let i = 0; i < 24; i++) h += '<i style="left:' + (2 + Math.random() * 96).toFixed(1) + '%;background:' + (i % 3 === 0 ? '#9fc35a' : i % 3 === 1 ? '#f1dfbb' : '#d9a878') + ';animation-duration:' + (10 + Math.random() * 10).toFixed(1) + 's;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's"></i>'; sl.innerHTML = h; }
+    // the 3D scenes load only when the story comes near, so the page opens fast
+    const fam = document.getElementById('family');
+    if (fam && 'IntersectionObserver' in window) {
+      const io3 = new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect();
+        import('./assets/js/made3d.js').then(m => { try { m.kancha(document.getElementById('kancha3d')); } catch (e) {} try { m.adkitta(document.getElementById('adkitta3d')); } catch (e) {} }).catch(() => {});
+      }, { rootMargin: '900px 0px' });
+      io3.observe(fam);
+    }
     // gentle 3D tilt on signature cards
     if (!reduced && window.matchMedia('(hover:hover)').matches) $$('.sig').forEach(card => {
       card.addEventListener('mousemove', e => { const r = card.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; card.style.transform = 'perspective(700px) rotateY(' + (dx * 10) + 'deg) rotateX(' + (-dy * 10) + 'deg)'; });
@@ -371,10 +379,24 @@
     // the newspaper spins in, like an old film headline
     gsap.fromTo('.paper', {rotate:-540, scale:.18, opacity:0}, {rotate:0, scale:1, opacity:1, ease:'power2.out', scrollTrigger:{trigger:'.paper', start:'top 95%', end:'top 25%', scrub:.6}});
     gsap.from('.story-intro h2', {y:60, opacity:0, duration:.9, scrollTrigger:{trigger:'.story', start:'top 75%'}});
-    // the hands behind every scoop: almond and pista slivers drift down as the section scrolls by
-    $$('.slivers i').forEach((el, i) => gsap.to(el, {y:() => window.innerHeight * (0.8 + (i % 5) * .25), rotate:'+=' + (120 + i * 23), ease:'none', scrollTrigger:{trigger:'.hands', start:'top bottom', end:'bottom top', scrub:.8}}));
-    gsap.from('.hands-lede, .aaji, .gen-row, .hands-close', {y:40, opacity:0, duration:.8, stagger:.12, scrollTrigger:{trigger:'.hands-inner', start:'top 70%'}});
-    gsap.from('.aaji-art svg', {rotate:-25, scale:.6, opacity:0, duration:1, ease:'back.out(1.6)', scrollTrigger:{trigger:'.aaji', start:'top 80%'}});
+    // made by hand: words rise, the two story cards swing up in 3D, the people pop in, "thank you" is written out
+    const mh = $('.made h2');
+    if (mh && !mh.dataset.split) {
+      mh.dataset.split = '1';
+      mh.innerHTML = mh.innerHTML.split(/(<em>.*?<\/em>|\s+)/).map(p => !p.trim() ? p : '<span class="w"><span>' + p + '</span></span>').join('');
+    }
+    gsap.from('.made h2 .w > span', {yPercent:110, rotate:4, duration:.9, stagger:.07, ease:'power4.out', scrollTrigger:{trigger:'.made', start:'top 75%'}});
+    gsap.from('.made .eyebrow, .made .lede', {y:30, opacity:0, duration:.8, stagger:.12, scrollTrigger:{trigger:'.made', start:'top 70%'}});
+    gsap.utils.toArray('.story-card').forEach((card, i) => {
+      gsap.from(card, {rotateX:28, rotateY:i ? -10 : 10, y:140, opacity:0, transformPerspective:1100, transformOrigin:'50% 100%', duration:1.2, ease:'power3.out', scrollTrigger:{trigger:'.duo', start:'top 82%'}, delay:i * .18});
+      gsap.from(card.querySelectorAll('.txt > *'), {y:26, opacity:0, duration:.7, stagger:.1, scrollTrigger:{trigger:card, start:'top 65%'}});
+      gsap.to(card.querySelector('.txt'), {y:-24, ease:'none', scrollTrigger:{trigger:card, start:'top bottom', end:'bottom top', scrub:true}});
+      const st = card.querySelector('.stage');
+      if (st) gsap.from(st, {scale:1.12, opacity:0, duration:1.4, ease:'power2.out', scrollTrigger:{trigger:card, start:'top 75%'}});
+    });
+    gsap.from('.women', {y:80, opacity:0, duration:1, ease:'power3.out', scrollTrigger:{trigger:'.women', start:'top 85%'}});
+    gsap.fromTo('.women .person', {scale:0, rotate:() => gsap.utils.random(-25, 25), opacity:0}, {scale:1, rotate:0, opacity:1, duration:.7, stagger:.08, ease:'back.out(2)', clearProps:'transform,scale,rotate', scrollTrigger:{trigger:'.women', start:'top 70%'}});
+    gsap.fromTo('.thanks', {clipPath:'inset(0 100% 0 0)'}, {clipPath:'inset(0 0% 0 0)', duration:1.8, ease:'power1.inOut', scrollTrigger:{trigger:'.thanks', start:'top 90%'}});
     gsap.from('.tree .family-card', {y:60, opacity:0, duration:.7, stagger:.15, ease:'back.out(1.3)', scrollTrigger:{trigger:'.tree', start:'top 80%'}});
     // timeline: all milestones visible; a line draws across and the cards pop in one after another
     gsap.from('.timeline', {'--draw':0, duration:1.4, ease:'power2.out', scrollTrigger:{trigger:'.timeline-wrap', start:'top 80%'}});
