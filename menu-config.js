@@ -8,5 +8,5 @@
  * In the POS, switch on "Menu on the website" for every outlet that should show here.
  */
 window.BABULAL_MENU = {
-  posUrl: ''
+  posUrl: 'https://script.google.com/macros/s/AKfycbw__eEeEFrkghIrqbY7mfcEbEJDcsZALGrW8sMafiydP1ijbLznLL9is2kYhFkIFWe8Hw/exec'
 };
