@@ -288,8 +288,12 @@ function makePerson(o) {
   for (const side of ['L', 'R']) {
     const sx = side === 'L' ? 1 : -1;
     const sh = new THREE.Vector3(sx * (o.seated ? .3 : .38), shoulderY, 0);
-    const up = new THREE.Mesh(new THREE.CapsuleGeometry(o.seated ? .075 : .09, 1, 6, 12), cloth); g.add(up);
-    const fo = new THREE.Mesh(new THREE.CapsuleGeometry(o.seated ? .062 : .072, 1, 6, 12), o.sleeveShort ? skin : skin); g.add(fo);
+    const rU = o.seated ? .075 : .085, rF = o.seated ? .062 : .08;
+    const foMat = o.seated ? skin : cloth;   // his kurta has full sleeves; her blouse has short ones
+    const up = new THREE.Mesh(new THREE.CylinderGeometry(rU, rU * .96, 1, 16, 1, true), cloth); g.add(up);
+    const fo = new THREE.Mesh(new THREE.CylinderGeometry(rF * .98, rF * .9, 1, 16, 1, true), foMat); g.add(fo);
+    const elbowJ = new THREE.Mesh(new THREE.SphereGeometry(rU * .99, 16, 12), o.seated ? skin : cloth); g.add(elbowJ);
+    const wristJ = new THREE.Mesh(new THREE.SphereGeometry(rF * .9, 14, 10), foMat); g.add(wristJ);
     const hand = new THREE.Group(); g.add(hand);
     const hr = o.seated ? .075 : .085;
     const palm = new THREE.Mesh(new THREE.SphereGeometry(hr, 18, 14), skin); palm.scale.set(1, .8, 1.15); hand.add(palm);
@@ -297,26 +301,33 @@ function makePerson(o) {
     const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(hr * .28, hr * .6, 4, 8), skin); thumb.position.set(sx * hr * .7, hr * .1, hr * .5); thumb.rotation.z = sx * .9; hand.add(thumb);
     const bangle = o.female ? new THREE.Mesh(new THREE.TorusGeometry(.07, .015, 8, 18), gold) : null; if (bangle) g.add(bangle);
     add(new THREE.SphereGeometry(o.seated ? .085 : .1, 14, 10), cloth, sh.x, sh.y, sh.z);
-    arms[side] = { sh, up, fo, hand, bangle, L1: o.seated ? .44 : .62, L2: o.seated ? .44 : .62 };
+    arms[side] = { sh, up, fo, hand, bangle, elbowJ, wristJ, L1: o.seated ? .44 : .62, L2: o.seated ? .44 : .62 };
   }
   const tmp = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Zup = new THREE.Quaternion();
-  function bone(mesh, a, b, rad) {
+  function bone(mesh, a, b) {
     const d = tmp.subVectors(b, a), len = d.length();
     mesh.position.copy(a).addScaledVector(d, .5);
     mesh.quaternion.setFromUnitVectors(Y, d.clone().normalize());
-    mesh.scale.set(1, Math.max(.01, len - rad * 2) / 1, 1);
+    mesh.scale.set(1, Math.max(.001, len), 1);
   }
-  g.userData.reach = (side, worldTarget, pole) => {
+  g.userData.reach = (side, worldTarget, pole, pick) => {
     const a = arms[side]; g.updateMatrixWorld(true);
     const t = g.worldToLocal(worldTarget.clone());
     const dir = t.clone().sub(a.sh); let d = dir.length(); const maxD = a.L1 + a.L2 - .01; if (d > maxD) { dir.setLength(maxD); d = maxD; }
     const hand = a.sh.clone().add(dir);
     const cosA = Math.min(1, Math.max(-1, (a.L1 * a.L1 + d * d - a.L2 * a.L2) / (2 * a.L1 * d)));
     const ang = Math.acos(cosA);
-    const bendAxis = new THREE.Vector3().crossVectors(dir, pole || new THREE.Vector3(0, -1, -.4)).normalize();
+    // the elbow bends towards the pole direction (down and back for a natural arm), never the wrong way round
+    const pv = (pole || new THREE.Vector3(0, -1, -.4)).clone().normalize();
+    const bendAxis = new THREE.Vector3().crossVectors(dir, pv).normalize();
     if (!isFinite(bendAxis.x) || bendAxis.lengthSq() < 1e-6) bendAxis.set(1, 0, 0);
-    const elbow = a.sh.clone().add(dir.clone().normalize().applyAxisAngle(bendAxis, -ang).multiplyScalar(a.L1));
-    bone(a.up, a.sh, elbow, .09); bone(a.fo, elbow, hand, .07);
+    const nd = dir.clone().normalize();
+    const e1 = a.sh.clone().add(nd.clone().applyAxisAngle(bendAxis, ang).multiplyScalar(a.L1));
+    const e2 = a.sh.clone().add(nd.clone().applyAxisAngle(bendAxis, -ang).multiplyScalar(a.L1));
+    const midP = a.sh.clone().addScaledVector(dir, .5);
+    const elbow = !pick ? e2 : (e1.clone().sub(midP).dot(pv) >= e2.clone().sub(midP).dot(pv) ? e1 : e2);
+    const wrist = hand.clone().addScaledVector(hand.clone().sub(elbow).normalize(), -.06);
+    bone(a.up, a.sh, elbow); bone(a.fo, elbow, wrist); a.elbowJ.position.copy(elbow); a.wristJ.position.copy(wrist);
     a.hand.position.copy(hand); a.hand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), hand.clone().sub(elbow).normalize());
     if (a.bangle) { a.bangle.position.lerpVectors(elbow, hand, .82); a.bangle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), hand.clone().sub(elbow).normalize()); }
   };
@@ -384,18 +395,19 @@ export function kancha(el) {
   const box = new THREE.Mesh(new RoundedBoxGeometry(.42, .38, .36, 3, .06), castIron); box.position.set(0, barY + .1, 0); root.add(box);
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .5, 16), steel); shaft.position.y = barY - .22; root.add(shaft);
   // gear wheel on the side of the box (turns with the crank)
-  const gear = new THREE.Group(); gear.position.set(.23, barY + .1, 0);
+  const CS = 1;   // handle side of the machine
+  const gear = new THREE.Group(); gear.position.set(CS * .23, barY + .1, 0);
   const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .035, 32), brass); wheel.rotation.z = Math.PI / 2; gear.add(wheel);
   for (let k = 0; k < 16; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(.035, .05, .03), brass); const a = k / 16 * Math.PI * 2; t.position.set(0, Math.cos(a) * .17, Math.sin(a) * .17); t.rotation.x = -a; gear.add(t); }
   for (let k = 0; k < 4; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.02, .26, .02), brass); sp.rotation.x = k * Math.PI / 4; gear.add(sp); }
   root.add(gear);
   // crank: axle out of the box, arm, wooden grip
-  const crank = new THREE.Group(); crank.position.set(.3, barY + .1, 0); root.add(crank);
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .2, 16), steel); axle.rotation.z = Math.PI / 2; axle.position.x = .02; crank.add(axle);
-  const arm = new THREE.Mesh(new RoundedBoxGeometry(.06, .52, .1, 2, .025), iron); arm.position.set(.12, .22, 0); crank.add(arm);
-  const pin = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .12, 12), steel); pin.rotation.z = Math.PI / 2; pin.position.set(.18, .44, 0); crank.add(pin);
-  const grip = new THREE.Mesh(new THREE.CapsuleGeometry(.075, .24, 6, 16), handleWood); grip.rotation.z = Math.PI / 2; grip.position.set(.36, .44, 0); crank.add(grip);
-  const gripPoint = new THREE.Object3D(); gripPoint.position.set(.36, .44, 0); crank.add(gripPoint);
+  const crank = new THREE.Group(); crank.position.set(CS * .3, barY + .1, 0); root.add(crank);
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .2, 16), steel); axle.rotation.z = Math.PI / 2; axle.position.x = CS * .02; crank.add(axle);
+  const arm = new THREE.Mesh(new RoundedBoxGeometry(.06, .52, .1, 2, .025), iron); arm.position.set(CS * .12, .22, 0); crank.add(arm);
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .12, 12), steel); pin.rotation.z = Math.PI / 2; pin.position.set(CS * .18, .44, 0); crank.add(pin);
+  const grip = new THREE.Mesh(new THREE.CapsuleGeometry(.075, .24, 6, 16), handleWood); grip.rotation.z = Math.PI / 2; grip.position.set(CS * .36, .44, 0); crank.add(grip);
+  const gripPoint = new THREE.Object3D(); gripPoint.position.set(CS * .36, .44, 0); crank.add(gripPoint);
   // paper tag hanging from the bar
   const tagG = new THREE.Group(); tagG.position.set(-.72, barY - .05, .1); root.add(tagG);
   const string = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .26, 6), std({ color: 0xc9ab72 })); string.position.y = -.13; tagG.add(string);
@@ -412,14 +424,18 @@ export function kancha(el) {
   const puddle = new THREE.Mesh(new THREE.CircleGeometry(.4, 40), new THREE.MeshPhysicalMaterial({ color: 0x9fc3e6, roughness: .05, transparent: true, opacity: .35, clearcoat: 1 })); puddle.rotation.x = -Math.PI / 2; puddle.scale.set(1.5, .8, 1); puddle.position.set(1.25, .005, .45); root.add(puddle);
   // Babulalji at the handle
   const dada = makePerson({ skin: 0xa86e48, hair: 0x2a221d, top: 0xf3ebd3, bottom: 0xefe7d4, glasses: false, pheta: true, tilak: true, uparna: true });
-  dada.scale.setScalar(1.16); dada.position.set(1.5, 0, .55); dada.rotation.y = -Math.PI / 2 + 1.05; s.scene.add(dada);
-  const rimPoint = new THREE.Vector3(1.02, H - .25, .78), pole = new THREE.Vector3(0, -1, 0), poleL = new THREE.Vector3(0, -1, .5);
+  dada.scale.setScalar(1.16); dada.position.set(1.5, 0, .55); dada.rotation.y = -Math.PI / 2 + 1.05; s.scene.add(dada);   // beside the churn, facing you
+  // his other hand steadies the tub at the rim
+  root.updateMatrixWorld(true);
+  const restPoint = new THREE.Vector3(), poleL = new THREE.Vector3(.2, -1, .6), crankPole = new THREE.Vector3();
   const wp = new THREE.Vector3();
   let dropT = 0, spin = 0;
   s.update = (dt, t) => {
     spin += dt * 2.6; crank.rotation.x = -spin; gear.rotation.x = -spin;
-    gripPoint.getWorldPosition(wp); dada.userData.reach('R', wp, pole); dada.userData.reach('L', rimPoint, poleL);
-    dada.rotation.z = Math.sin(spin) * .02; dada.position.y = Math.max(0, Math.sin(spin * 2)) * .015;
+    // one hand turns the handle, the other hangs relaxed at his side
+    gripPoint.getWorldPosition(wp); dada.userData.reach('R', wp, crankPole.set(0, -1, 0), true);   // one hand turns the handle, elbow down
+    restPoint.set(.5, .68 + Math.sin(spin) * .01, .05); dada.localToWorld(restPoint); dada.userData.reach('L', restPoint, new THREE.Vector3(0, 0, -1), true);   // the other hangs straight at his side
+    dada.rotation.z = Math.sin(spin) * .025; dada.rotation.x = Math.sin(spin + 1) * .02;
     root.rotation.z = Math.sin(t * 5.2) * .004; // the tub rocks a little as the crank is turned
     tagG.rotation.z = Math.sin(t * 1.7) * .14; tagG.rotation.x = Math.sin(t * 1.3) * .08;
     puffs.forEach(p => {
