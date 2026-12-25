@@ -1,0 +1,359 @@
+/* Babulal Ice Cream — website behaviour: live menu, reels, outlets map, animations. */
+(function () {
+  'use strict';
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+  // ------------------------------------------------------------------ outlets
+  const OUTLETS = window.BABULAL_OUTLETS || [];
+
+  const phonesOf = o => (o.phones || []).filter(p => /^[6-9]\d{9}$/.test(String(p[1] || '').replace(/\D/g, ''))).map(p => [p[0], String(p[1]).replace(/\D/g, '')]);
+  const dirUrl = o => o.dir || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.q);
+  const embedUrl = o => o.embed || 'https://maps.google.com/maps?q=' + encodeURIComponent(o.q) + '&z=16&output=embed';
+
+  function renderOutlets() {
+    const grid = $('#outletGrid');
+    if (!grid) return;
+    // Build the layout: an illustrated "trail" map on one side, outlet cards on the other.
+    const wrap = document.createElement('div');
+    wrap.className = 'outlet-layout';
+    grid.parentNode.insertBefore(wrap, grid);
+    const trail = document.createElement('div');
+    trail.className = 'trail';
+    const box = $('#mapBox');
+    wrap.appendChild(trail);
+    wrap.appendChild(grid);
+    const W = 600, H = 440, x = lng => 40 + (lng - 77.95) / (79.45 - 77.95) * (W - 80), y = lat => 40 + (21.3 - lat) / (21.3 - 19.85) * (H - 80);
+    const hub = OUTLETS[0];
+    trail.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of Babulal outlets across Vidarbha">' +
+      '<rect width="' + W + '" height="' + H + '" rx="22" fill="#fff7ea"/>' +
+      '<text x="24" y="34" font-family="Fraunces, serif" font-weight="800" font-size="20" fill="#223885">The Babulal trail</text>' +
+      '<text x="24" y="54" font-family="Figtree, sans-serif" font-size="12" fill="#6a7399">Every outlet is supplied from our Cream Camp in Warora</text>' +
+      OUTLETS.slice(1).map(o => '<path class="road" d="M' + x(hub.lng) + ' ' + y(hub.lat) + ' Q ' + ((x(hub.lng) + x(o.lng)) / 2 + 30) + ' ' + ((y(hub.lat) + y(o.lat)) / 2 - 30) + ' ' + x(o.lng) + ' ' + y(o.lat) + '"/>').join('') +
+      OUTLETS.map((o, i) => {
+        const px = x(o.lng), py = y(o.lat), main = i === 0;
+        return '<g class="pin' + (main ? ' main' : '') + '" data-id="' + o.id + '" tabindex="0" role="button" aria-label="' + esc(o.name) + '" transform="translate(' + px + ' ' + py + ')">' +
+          '<circle class="halo" r="16"/>' +
+          '<g class="pin-body"><path class="drop" d="M0 0 C -14 -16 -16 -24 -16 -30 A16 16 0 1 1 16 -30 C 16 -24 14 -16 0 0Z" fill="' + (main ? '#223885' : '#e8006f') + '"/>' +
+          '<circle cy="-30" r="7" fill="#fff"/></g>' +
+          (function(){ const L = {WANI:[-22, 10, 'end'], CHANDRAPUR:[20, 8, 'start'], WARORA:[20, -30, 'start'], NAGPUR:[20, -30, 'start']}[o.id] || [20, -24, 'start']; return '<text x="' + L[0] + '" y="' + L[1] + '" text-anchor="' + L[2] + '">' + esc(o.name) + (main ? ' · Cream Camp' : '') + '</text>'; })() + '</g>';
+      }).join('') + '</svg>';
+    if (box) { box.className = 'map-frame'; trail.appendChild(box); }
+    grid.innerHTML = OUTLETS.map(o => '<article class="outlet" data-id="' + o.id + '" tabindex="0">' +
+      '<span class="kind">' + esc(o.kind) + '</span><h3>' + esc(o.name) + '</h3><p>' + esc(o.address) + '</p>' +
+      '<p class="phones">' + (phonesOf(o).length ? phonesOf(o).map(p => '<a href="tel:+91' + p[1] + '">' + esc(p[0] ? p[0] + ' · ' : '📞 ') + p[1].replace(/(\d{5})(\d{5})/, '$1 $2') + '</a>').join('<br>') : '<span class="soon-phone">Phone number coming soon</span>') + '</p>' +
+      (o.fssai ? '<p class="fssai">FSSAI Lic. No. ' + esc(o.fssai) + '</p>' : '') +
+      '<div class="acts"><a class="dir" href="' + esc(dirUrl(o)) + '" target="_blank" rel="noopener">Directions</a>' +
+      (phonesOf(o).length ? '<a href="tel:+91' + phonesOf(o)[0][1] + '">Call</a><a href="https://wa.me/91' + phonesOf(o)[0][1] + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+      (o.apps ? '<a href="https://www.swiggy.com/city/nagpur/babulal-icecream-bajaj-nagar-rest1070391" target="_blank" rel="noopener">Swiggy</a>' : '') +
+      '<a href="#menu" data-menu="' + o.id + '">Menu</a></div></article>').join('');
+    let mapOn = false;
+    const pick = (id, scroll) => {
+      const o = OUTLETS.find(v => v.id === id) || OUTLETS[0];
+      $$('.outlet', grid).forEach(c => c.classList.toggle('active', c.dataset.id === o.id));
+      $$('.pin', trail).forEach(p => p.classList.toggle('active', p.dataset.id === o.id));
+      if (mapOn && box) box.innerHTML = '<iframe title="Map of Babulal Ice Cream ' + esc(o.name) + '" src="' + esc(embedUrl(o)) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
+      else if (box) box.innerHTML = '<div><button class="btn btn-navy" id="mapLoad">Show ' + esc(o.name) + ' on Google Maps</button><p class="tiny" style="margin-top:8px">The map loads from Google when you ask for it.</p></div>';
+      const btn = $('#mapLoad');
+      if (btn) btn.onclick = () => { mapOn = true; pick(o.id); };
+      if (scroll && window.innerWidth < 1100) trail.scrollIntoView({behavior:reduced ? 'auto' : 'smooth', block:'center'});
+    };
+    grid.addEventListener('click', e => {
+      const m = e.target.closest('[data-menu]');
+      if (m) { setOutlet(m.dataset.menu); return; }
+      if (e.target.closest('a')) return;
+      const c = e.target.closest('.outlet');
+      if (c) pick(c.dataset.id, true);
+    });
+    grid.addEventListener('keydown', e => { const c = e.target.closest('.outlet'); if (c && e.key === 'Enter' && e.target === c) pick(c.dataset.id, true); });
+    trail.addEventListener('click', e => { const p = e.target.closest('.pin'); if (p) pick(p.dataset.id); });
+    trail.addEventListener('keydown', e => { const p = e.target.closest('.pin'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(p.dataset.id); } });
+    pick('WARORA');
+  }
+
+  // ------------------------------------------------------------------ menu
+  const GROUPS = [
+    {key:'scoops', name:'Scoops', photo:'cat-scoops', art:'cup', test:/premium|international|dry ?fruit|fruit ice|ice creams?$/i},
+    {key:'sundaes', name:'Sundaes', photo:'cat-sundaes', art:'bowl', test:/sundae|fudge|bowl cake|fruit salad|shots/i},
+    {key:'shakes', name:'Shakes & Lassi', photo:'cat-shakes', art:'glass', test:/shake|lassi|mastani|cocktail/i},
+    {key:'desi', name:'Falooda & desi', photo:'cat-desi', art:'falooda', test:/falooda|kulfi|rabdi|shrikhand/i},
+    {key:'home', name:'Take home', photo:'cat-takehome', art:'tub', test:/tub|family|bulk|carry|cone|bar|pack/i}
+  ];
+  const CAT_PHOTO = [[/premium/i,'cat-premium'],[/international/i,'cat-international'],[/dry ?fruit|fruit ice/i,'cat-scoops'],[/triple|double|single/i,'cat-triple'],
+    [/sundae|fudge|bowl|shots|salad/i,'cat-sundaes'],[/thick|signature|gourmet|cocktail|mastani/i,'cat-shakes'],[/lassi/i,'cat-lassi'],[/falooda|rabdi|shrikhand|kulfi/i,'cat-desi'],[/tub/i,'cat-tubs'],[/family|bulk|carry|bar|pack/i,'cat-takehome']];
+  const FLAVOURS = [
+    [/choc|brownie|fudge|coffee|mocha|rocher|ferrero|nutella|oreo|cookie|cocoa|kitkat|black forest/i,'#c79a7c','#6b3c25'],
+    [/pista|pistachio|paan|mint|kiwi|green|guava|tender|coconut/i,'#eef7d2','#9fc35a'],
+    [/mango|kesar|saffron|orange|alphonso|butterscotch|caramel|biscoff|lotus|baklava|honey|rajbhog|mastani/i,'#ffefc4','#f2a71b'],
+    [/straw|rose|lychee|litchi|berry|rasp|gulkand|pink|watermelon|bubble|falooda/i,'#ffe0ec','#ff4f9a'],
+    [/black ?currant|jamun|grape|blueberry/i,'#eadcf6','#7d3fa8'],
+    [/sitaf|sitaph|vanilla|badam|almond|rabdi|malai|kulfi|kaju|anjeer|dry ?fruit|cream|shrikhand|lassi|milk/i,'#fff8e6','#e9cf98']
+  ];
+  function flavour(name) { for (const f of FLAVOURS) if (f[0].test(name)) return [f[1], f[2]]; return ['#e9edff', '#8f9fe0']; }
+  function artFor(cat, name) {
+    if (/kulfi|bar|candy/i.test(cat + ' ' + name)) return 'stick';
+    if (/tub|family|bulk|pack/i.test(cat)) return 'tub';
+    if (/cone/i.test(cat)) return 'cone';
+    const g = GROUPS.find(x => x.test.test(cat));
+    return g ? g.art : 'cup';
+  }
+  const ART = {
+    cup: c => '<svg viewBox="0 0 120 120"><path d="M30 64 L40 108 H80 L90 64Z" fill="#fff"/><path d="M30 64 L40 108 H80 L90 64Z" fill="none" stroke="#223885" stroke-width="3"/><rect x="40" y="84" width="40" height="8" fill="#e8006f"/><circle cx="60" cy="50" r="27" fill="' + c[1] + '"/><circle cx="51" cy="41" r="9" fill="#fff" opacity=".35"/><path d="M33 62 q7 8 14 0 q7 8 13 0 q7 8 14 0 q7 8 13 0" fill="' + c[1] + '"/></svg>',
+    bowl: c => '<svg viewBox="0 0 120 120"><circle cx="42" cy="56" r="18" fill="' + c[1] + '"/><circle cx="76" cy="54" r="19" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/><circle cx="60" cy="40" r="17" fill="#e8006f"/><circle cx="62" cy="20" r="6" fill="#b3001f"/><path d="M14 66 H106 Q100 104 60 104 Q20 104 14 66Z" fill="#fff" stroke="#223885" stroke-width="3"/><path d="M50 32 q6 10 14 2" stroke="#5a3522" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+    glass: c => '<svg viewBox="0 0 120 120"><path d="M34 22 H86 L80 108 H40Z" fill="' + c[0] + '" stroke="#223885" stroke-width="3"/><path d="M36 48 H84 L80 108 H40Z" fill="' + c[1] + '"/><path d="M34 22 q8 8 17 0 q8 8 17 0 q9 8 18 0" fill="#fff"/><rect x="66" y="2" width="6" height="40" rx="3" fill="#e8006f" transform="rotate(14 69 22)"/><circle cx="52" cy="70" r="5" fill="#fff" opacity=".4"/></svg>',
+    falooda: c => '<svg viewBox="0 0 120 120"><path d="M36 30 H84 L78 108 H42Z" fill="#fff" stroke="#223885" stroke-width="3"/><path d="M38 52 H82 L80 72 H40Z" fill="#ffd0e4"/><path d="M40 72 H80 L78 108 H42Z" fill="' + c[1] + '"/><path d="M44 86 q8 -6 16 0 t16 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="60" cy="26" r="17" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/><circle cx="60" cy="8" r="5" fill="#b3001f"/></svg>',
+    tub: c => '<svg viewBox="0 0 120 120"><path d="M22 44 H98 L90 104 H30Z" fill="#fff" stroke="#223885" stroke-width="3"/><rect x="26" y="62" width="68" height="18" fill="#223885"/><text x="60" y="76" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="13" fill="#ffd200">Babulal</text><ellipse cx="60" cy="44" rx="40" ry="10" fill="' + c[1] + '"/><path d="M26 38 q34 -26 68 0" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/></svg>',
+    stick: c => '<svg viewBox="0 0 120 120"><rect x="54" y="78" width="12" height="36" rx="5" fill="#d9a35b"/><rect x="38" y="10" width="44" height="76" rx="20" fill="' + c[1] + '"/><rect x="46" y="20" width="8" height="40" rx="4" fill="#fff" opacity=".35"/><path d="M38 40 q22 10 44 0" stroke="' + c[0] + '" stroke-width="5" fill="none"/></svg>',
+    cone: c => '<svg viewBox="0 0 120 120"><path d="M36 50 L60 114 L84 50Z" fill="#e0a35a" stroke="#b47128" stroke-width="3"/><path d="M42 62 L78 62 M48 78 L72 78" stroke="#b47128" stroke-width="3"/><circle cx="60" cy="40" r="26" fill="' + c[1] + '"/><circle cx="52" cy="32" r="8" fill="#fff" opacity=".35"/></svg>'
+  };
+
+  let photos = {items:{}, categories:{}};
+  let current = {outlet:'WARORA', group:'scoops', q:'', data:null, live:false};
+  const posUrl = () => String((window.BABULAL_MENU && window.BABULAL_MENU.posUrl) || '').trim();
+
+  function jsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = 'bbMenu' + Math.random().toString(36).slice(2);
+      const s = document.createElement('script');
+      const t = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 12000);
+      function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
+      window[cb] = d => { cleanup(); resolve(d); };
+      s.onerror = () => { cleanup(); reject(new Error('load')); };
+      s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + cb;
+      document.head.appendChild(s);
+    });
+  }
+  async function loadLive(id) {
+    const base = posUrl();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(base)) throw new Error('no feed');
+    const url = base + '?menu=' + encodeURIComponent(id) + '&format=json';
+    let d;
+    try { const r = await fetch(url, {redirect:'follow'}); d = await r.json(); }
+    catch (e) { d = await jsonp(url); }
+    if (!d || !Array.isArray(d.Categories)) throw new Error((d && d.Error) || 'bad feed');
+    store.set('bbMenu:' + id, {at:Date.now(), d:d});
+    return d;
+  }
+  let fallback = null;
+  async function loadFallback(id) {
+    if (!fallback) { const r = await fetch('assets/menu-fallback.json'); fallback = await r.json(); }
+    const key = fallback.outlets[id] ? id : (fallback.same && fallback.same[id]) || 'WARORA';
+    return {Categories:fallback.outlets[key].map(c => ({Name:c.Name, Items:c.Items.map(i => ({Name:i.Name, Veg:i.Veg}))}))};
+  }
+  function status(html, live) { const s = $('#menuStatus'); if (s) { s.innerHTML = '<span class="live-dot"></span> ' + html; s.classList.toggle('live', !!live); } }
+  function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+
+  async function setOutlet(id) {
+    current.outlet = id;
+    $$('#outletTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
+    const name = (OUTLETS.find(o => o.id === id) || {}).name || id;
+    const cached = store.get('bbMenu:' + id);
+    if (cached && cached.d && Date.now() - cached.at < 6 * 3600000) { current.data = cached.d; current.live = true; status('Live menu for ' + esc(name) + ' · updated ' + ago(cached.at), true); render(); }
+    else status('Loading the ' + esc(name) + ' menu…');
+    try {
+      const d = await loadLive(id);
+      if (current.outlet !== id) return;
+      current.data = d; current.live = true;
+      status('Live from the ' + esc(name) + ' counter · prices include GST', true);
+    } catch (e) {
+      if (current.outlet !== id) return;
+      if (!current.live || !cached) {
+        try { current.data = await loadFallback(id); } catch (e2) { current.data = {Categories:[]}; }
+        current.live = false;
+        status('Menu for ' + esc(name) + ' · ask at the counter for today\'s prices');
+      }
+    }
+    render();
+  }
+
+  function visibleCats() { return ((current.data && current.data.Categories) || []).filter(c => !/^\s*(water|packaging|carry ?bag)/i.test(c.Name) && c.Items && c.Items.length); }
+  function groupOf(cat) { const g = GROUPS.find(x => x.test.test(cat)); return g ? g.key : 'other'; }
+  function catPhoto(cat) {
+    if (photos.categories[cat]) return 'assets/menu/' + photos.categories[cat];
+    const m = CAT_PHOTO.find(p => p[0].test(cat));
+    return 'assets/menu/' + (m ? m[1] : 'cat-scoops') + '.webp';
+  }
+  function niceCat(c) { return String(c).toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()).replace(/\bMl\b/g, 'ml').replace(/\bLit\b/g, 'Litre'); }
+
+  function renderGroups() {
+    const box = $('#menuGroups');
+    const cats = visibleCats();
+    const has = {};
+    cats.forEach(c => { has[groupOf(c.Name)] = (has[groupOf(c.Name)] || 0) + c.Items.length; });
+    const list = GROUPS.filter(g => has[g.key]).concat(has.other ? [{key:'other', name:'More', photo:'cat-scoops'}] : []);
+    if (!list.some(g => g.key === current.group) && list[0]) current.group = list[0].key;
+    box.innerHTML = list.map(g => '<button role="tab" data-g="' + g.key + '" aria-selected="' + (g.key === current.group && !current.q) + '"><img src="assets/menu/' + g.photo + '.webp" alt="" loading="lazy" width="44" height="44">' + esc(g.name) + ' <small>' + has[g.key] + '</small></button>').join('');
+  }
+  function render() {
+    renderGroups();
+    const grid = $('#menuGrid');
+    const q = current.q.trim().toLowerCase();
+    const cats = visibleCats().map(c => ({Name:c.Name, Items:c.Items.filter(i => !q || (i.Name + ' ' + c.Name).toLowerCase().indexOf(q) >= 0)}))
+      .filter(c => c.Items.length && (q || groupOf(c.Name) === current.group));
+    if (!cats.length) { grid.innerHTML = '<p class="menu-empty">' + (q ? 'Nothing matches “' + esc(current.q) + '”. Try another word.' : 'The menu will be here shortly.') + '</p>'; return; }
+    let n = 0;
+    grid.innerHTML = cats.map(c => '<section class="cat"><div class="cat-head"><img class="cat-photo" src="' + esc(catPhoto(c.Name)) + '" alt="" loading="lazy" width="84" height="84"><div><h3>' + esc(niceCat(c.Name)) + '</h3><small>' + c.Items.length + ' item' + (c.Items.length === 1 ? '' : 's') + '</small></div></div>' +
+      '<div class="items">' + c.Items.map(i => {
+        const col = flavour(i.Name + ' ' + c.Name);
+        const photo = photos.items[i.Name];
+        const art = photo ? '<img src="assets/menu/' + esc(photo) + '" alt="' + esc(i.Name) + '" loading="lazy">' : ART[artFor(c.Name, i.Name)](col);
+        return '<article class="item" style="--i:' + Math.min(n++, 24) + ';--c1:' + col[0] + ';--c2:' + col[1] + '"><div class="item-art">' + art + '</div>' +
+          '<div class="item-body"><span class="veg' + (i.Veg === false ? ' non' : '') + '" title="' + (i.Veg === false ? 'Contains egg' : 'Vegetarian') + '"></span><span class="item-name">' + esc(i.Name) + '</span>' +
+          (current.live && i.Price ? '<span class="item-price">₹' + Number(i.Price).toLocaleString('en-IN') + '</span>' : '') + '</div></article>';
+      }).join('') + '</div></section>').join('');
+    $('#menuFoot').textContent = current.live ? 'Prices include GST and may differ for delivery apps. Pictures are illustrations unless marked.' : 'Showing item names. Prices are at the counter.';
+  }
+  function initMenu() {
+    const tabs = $('#outletTabs');
+    tabs.innerHTML = OUTLETS.map(o => '<button role="tab" data-id="' + o.id + '" aria-selected="false">' + esc(o.name) + '</button>').join('');
+    tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setOutlet(b.dataset.id); });
+    $('#menuGroups').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; current.group = b.dataset.g; current.q = ''; $('#menuSearch').value = ''; render(); });
+    let t;
+    $('#menuSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { current.q = e.target.value; render(); }, 150); });
+    fetch('assets/menu/photos.json').then(r => r.ok ? r.json() : null).then(p => { if (p) { photos = {items:p.items || {}, categories:p.categories || {}}; if (current.data) render(); } }).catch(() => {});
+    setOutlet(store.get('bbOutlet') || 'WARORA');
+    tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) store.set('bbOutlet', b.dataset.id); });
+  }
+
+  // ------------------------------------------------------------------ reels
+  function initReels() {
+    const track = $('#reelTrack');
+    const alts = ['Babulal Badam Shake and Kesar flavours', 'A guest tasting at Babulal', 'Scooping chocolate chip at the counter', 'Shakes being made', 'Inside Babulal Nagpur', 'A night-time scoop', 'Babulal outlet and guests', 'Chocolate sundae on brownie', 'Babulal special triple scoop'];
+    track.innerHTML = alts.map((a, i) => '<div class="reel"><video muted playsinline loop preload="none" poster="assets/video/reel-' + (i + 1) + '.jpg" aria-label="' + esc(a) + '"><source src="assets/video/reel-' + (i + 1) + '.mp4" type="video/mp4"></video><button class="sound" aria-label="Turn sound on">🔇</button></div>').join('');
+    const vids = $$('video', track);
+    if ('IntersectionObserver' in window && !reduced) {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        const v = e.target;
+        if (e.isIntersecting && e.intersectionRatio > .7) { v.play().then(() => v.parentNode.classList.add('playing')).catch(() => {}); }
+        else { v.pause(); v.parentNode.classList.remove('playing'); }
+      }), {threshold:[0, .7, 1]});
+      vids.forEach(v => io.observe(v));
+    }
+    track.addEventListener('click', e => {
+      const r = e.target.closest('.reel'); if (!r) return;
+      const v = $('video', r), b = $('.sound', r);
+      vids.forEach(o => { if (o !== v) { o.muted = true; const ob = $('.sound', o.parentNode); ob.textContent = '🔇'; } });
+      if (v.paused) v.play().catch(() => {});
+      v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off');
+    });
+    $$('.reel-nav button').forEach(b => b.addEventListener('click', () => track.scrollBy({left:Number(b.dataset.dir) * 300, behavior:'smooth'})));
+  }
+
+  // ------------------------------------------------------------------ header, nav, modal
+  function initChrome() {
+    const top = $('#top');
+    const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 30);
+    window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+    const burger = $('#burger'), nav = $('#nav');
+    burger.addEventListener('click', () => { const open = !nav.classList.contains('open'); nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open)); });
+    $$('a', nav).forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }));
+    if ('IntersectionObserver' in window) {
+      const links = $$('a', nav);
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-45% 0px -50% 0px'});
+      ['story', 'real', 'menu', 'reels', 'outlets', 'franchise'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+      const lab = $('.labels');
+      if (lab) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { lab.classList.add('in'); o.disconnect(); } }), {threshold:.4}).observe(lab);
+    } else { const lab = $('.labels'); if (lab) lab.classList.add('in'); }
+    const modal = $('#franchiseModal');
+    $('#franchiseOpen').addEventListener('click', () => {
+      const body = $('#franchiseBody');
+      if (!body.firstChild) body.innerHTML = '<iframe title="Franchise enquiry form" src="https://docs.google.com/forms/d/e/1FAIpQLSdkGha5ZNhVn7KyvpDvKC_PE4EaGfVmkc4A1ITrQcF7ohdVVg/viewform?embedded=true" loading="lazy">Loading…</iframe>';
+      if (modal.showModal) modal.showModal(); else window.open('https://docs.google.com/forms/d/e/1FAIpQLSdkGha5ZNhVn7KyvpDvKC_PE4EaGfVmkc4A1ITrQcF7ohdVVg/viewform', '_blank');
+    });
+    $('#franchiseClose').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+    const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
+    // sprinkles
+    const sp = $('.sprinkles');
+    const cols = ['#e8006f', '#ffd200', '#223885', '#9fc35a', '#ff8fc0', '#6b3c25'];
+    let html = '';
+    for (let i = 0; i < 34; i++) html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--c:' + cols[i % cols.length] + ';--r:' + Math.round(Math.random() * 180) + 'deg;--w:' + (10 + Math.round(Math.random() * 10)) + 'px" data-depth="' + (0.2 + Math.random()).toFixed(2) + '"></i>';
+    sp.innerHTML = html;
+    // gentle 3D tilt on signature cards
+    if (!reduced && window.matchMedia('(hover:hover)').matches) $$('.sig').forEach(card => {
+      card.addEventListener('mousemove', e => { const r = card.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; card.style.transform = 'perspective(700px) rotateY(' + (dx * 10) + 'deg) rotateX(' + (-dy * 10) + 'deg)'; });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  // ------------------------------------------------------------------ animations (GSAP when available)
+  function counters() {
+    $$('[data-count]').forEach(el => {
+      const end = Number(el.dataset.count);
+      if (reduced || !window.gsap || end < 1) { el.textContent = String(end); return; }
+      const o = {v:el.dataset.plain ? 1900 : 0};
+      gsap.to(o, {v:end, duration:1.8, ease:'power2.out', scrollTrigger:{trigger:el, start:'top 90%', once:true}, onUpdate:() => { el.textContent = String(Math.round(o.v)); }});
+    });
+  }
+  function animate() {
+    if (reduced || !window.gsap || !window.ScrollTrigger) { counters(); return; }
+    gsap.registerPlugin(ScrollTrigger);
+    // hero intro
+    const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+    tl.from('.hero-title .line>span', {yPercent:110, duration:.9, stagger:.12})
+      .from('.hero .eyebrow, .hero-lede, .hero-ctas, .fr-pill', {y:24, opacity:0, duration:.7, stagger:.1}, '-=.5')
+      .from('.cone-svg .cone', {y:160, opacity:0, duration:.7, ease:'back.out(1.4)'}, .2)
+      .from(['.cone-svg .s1', '.cone-svg .s2', '.cone-svg .s3', '.cone-svg .s4'], {y:-420, opacity:0, duration:.75, ease:'bounce.out', stagger:.22}, .45)
+      .from('.cone-svg .cherry', {y:-300, scale:.4, opacity:0, duration:.7, ease:'elastic.out(1,.45)'}, '-=.2')
+      .from('.cone-svg .drip', {scaleY:0, duration:1.1, ease:'power1.in'}, '-=.1')
+      .from('.badge-spin', {scale:0, rotate:-120, duration:.8, ease:'back.out(2)'}, '-=1')
+      .from('.sprinkles i', {scale:0, opacity:0, duration:.5, stagger:{each:.02, from:'random'}}, .3);
+    gsap.to('.cone-svg .scoop.s4, .cone-svg .cherry', {rotate:3, transformOrigin:'50% 100%', duration:1.6, yoyo:true, repeat:-1, ease:'sine.inOut', delay:3});
+    gsap.to('.cone-svg', {yPercent:-12, rotate:-4, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+    gsap.to('.hero-year', {xPercent:-18, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+    $$('.sprinkles i').forEach(s => gsap.to(s, {y:-160 * Number(s.dataset.depth), ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}}));
+    const hero = $('.hero');
+    hero.addEventListener('mousemove', e => {
+      const dx = e.clientX / window.innerWidth - .5, dy = e.clientY / window.innerHeight - .5;
+      gsap.to('.sprinkles', {x:dx * 30, y:dy * 20, duration:.8, overwrite:'auto'});
+      gsap.to('.hero-art', {x:dx * -16, y:dy * -10, duration:.8, overwrite:'auto'});
+    });
+    // marquee speeds up with scrolling
+    const mq = $('.marquee-track');
+    if (mq && mq.getAnimations) {
+      const a = mq.getAnimations()[0];
+      if (a) ScrollTrigger.create({onUpdate:self => { a.playbackRate = 1 + Math.min(6, Math.abs(self.getVelocity()) / 400); gsap.delayedCall(.3, () => { a.playbackRate = 1; }); }});
+    }
+    counters();
+    gsap.from('.stat', {y:40, opacity:0, duration:.7, stagger:.08, scrollTrigger:{trigger:'.stats', start:'top 85%'}});
+    // the newspaper spins in, like an old film headline
+    gsap.fromTo('.paper', {rotate:-540, scale:.18, opacity:0}, {rotate:0, scale:1, opacity:1, ease:'power2.out', scrollTrigger:{trigger:'.paper', start:'top 95%', end:'top 25%', scrub:.6}});
+    gsap.from('.story-intro h2', {y:60, opacity:0, duration:.9, scrollTrigger:{trigger:'.story', start:'top 75%'}});
+    // horizontal timeline on wide screens
+    ScrollTrigger.matchMedia({
+      '(min-width: 901px)': function () {
+        const tlEl = $('#timeline');
+        const dist = () => Math.max(0, tlEl.scrollWidth - window.innerWidth);
+        gsap.to(tlEl, {x:() => -dist(), ease:'none', scrollTrigger:{trigger:'.timeline-wrap', start:'center center', end:() => '+=' + dist(), pin:true, scrub:.5, invalidateOnRefresh:true}});
+      }
+    });
+    gsap.from('.tl-card', {y:50, opacity:0, duration:.7, stagger:.1, scrollTrigger:{trigger:'.timeline-wrap', start:'top 85%'}});
+    gsap.from('.family-card', {y:50, opacity:0, duration:.7, stagger:.15, scrollTrigger:{trigger:'.family', start:'top 85%'}});
+    gsap.from('.label-card.plain', {x:-80, rotate:-12, opacity:0, duration:.9, scrollTrigger:{trigger:'.labels', start:'top 80%'}});
+    gsap.from('.label-card.babulal', {x:80, rotate:12, opacity:0, duration:.9, delay:.15, scrollTrigger:{trigger:'.labels', start:'top 80%'}});
+    gsap.from('.real-copy > *', {y:30, opacity:0, duration:.6, stagger:.08, scrollTrigger:{trigger:'.real', start:'top 75%'}});
+    gsap.from('.sig', {y:70, opacity:0, rotate:() => gsap.utils.random(-6, 6), duration:.8, stagger:.08, ease:'back.out(1.4)', scrollTrigger:{trigger:'.sig-grid', start:'top 85%'}});
+    $$('.section-head h2').forEach(h => gsap.from(h, {y:40, opacity:0, duration:.8, scrollTrigger:{trigger:h, start:'top 88%'}}));
+    gsap.from('.reel', {y:80, opacity:0, rotate:() => gsap.utils.random(-8, 8), duration:.8, stagger:.06, ease:'back.out(1.3)', scrollTrigger:{trigger:'.reel-track', start:'top 85%'}});
+    gsap.from('.review', {y:50, opacity:0, duration:.7, stagger:.1, scrollTrigger:{trigger:'.review-row', start:'top 85%'}});
+    gsap.from('.trail .pin', {y:-80, opacity:0, duration:.7, stagger:.1, ease:'bounce.out', scrollTrigger:{trigger:'.trail', start:'top 80%'}});
+    gsap.from('.trail .road', {strokeDashoffset:300, opacity:0, duration:1.4, stagger:.1, scrollTrigger:{trigger:'.trail', start:'top 80%'}});
+    gsap.from('.outlet', {y:40, opacity:0, duration:.6, stagger:.06, scrollTrigger:{trigger:'.outlet-grid', start:'top 85%'}});
+    gsap.from('.fr-steps li', {x:60, opacity:0, duration:.7, stagger:.12, scrollTrigger:{trigger:'.fr-steps', start:'top 80%'}});
+    gsap.from('.fr-points li', {y:20, opacity:0, duration:.5, stagger:.08, scrollTrigger:{trigger:'.fr-points', start:'top 85%'}});
+    gsap.to('.foot-big', {backgroundSize:'100% 100%', ease:'none', scrollTrigger:{trigger:'.foot', start:'top 90%', end:'top 30%', scrub:true}});
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
+
+  function start() {
+    initChrome();
+    renderOutlets();
+    initMenu();
+    initReels();
+    animate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
