@@ -1,0 +1,5 @@
+{
+  "_help": "Put a photo in this folder (assets/menu) and list it here. items: exact item name as on the menu -> file name. categories: POS category name -> file name. Square photos (about 600 x 600, .webp or .jpg) look best.",
+  "items": {},
+  "categories": {}
+}
