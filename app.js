@@ -11,8 +11,10 @@
   const OUTLETS = window.BABULAL_OUTLETS || [];
 
   const phonesOf = o => (o.phones || []).filter(p => /^[6-9]\d{9}$/.test(String(p[1] || '').replace(/\D/g, ''))).map(p => [p[0], String(p[1]).replace(/\D/g, '')]);
-  const dirUrl = o => o.dir || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.q);
-  const embedUrl = o => o.embed || 'https://maps.google.com/maps?q=' + encodeURIComponent(o.q) + '&z=16&output=embed';
+  // Google finds an outlet most reliably by name plus street address (the "| Town" form of the listing name can miss).
+  const mapQuery = o => 'Babulal Ice cream, ' + o.address;
+  const dirUrl = o => o.dir || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery(o));
+  const embedUrl = o => o.embed || 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery(o)) + '&z=16&hl=en&output=embed';
 
   function renderOutlets() {
     const grid = $('#outletGrid');
@@ -49,6 +51,7 @@
       '<div class="acts"><a class="dir" href="' + esc(dirUrl(o)) + '" target="_blank" rel="noopener">Directions</a>' +
       (phonesOf(o).length ? '<a href="tel:+91' + phonesOf(o)[0][1] + '">Call</a><a href="https://wa.me/91' + phonesOf(o)[0][1] + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
       (o.apps ? '<a href="https://www.swiggy.com/city/nagpur/babulal-icecream-bajaj-nagar-rest1070391" target="_blank" rel="noopener">Swiggy</a>' : '') +
+      (/^https:\/\/www\.instagram\.com\//.test(o.insta || '') ? '<a href="' + esc(o.insta) + '" target="_blank" rel="noopener">Instagram</a>' : '') +
       '<a href="#menu" data-menu="' + o.id + '">Menu</a></div></article>').join('');
     let mapOn = false;
     const pick = (id, scroll) => {
@@ -169,14 +172,57 @@
     render();
   }
 
-  function visibleCats() { return ((current.data && current.data.Categories) || []).filter(c => !/^\s*(water|packaging|carry ?bag)/i.test(c.Name) && c.Items && c.Items.length); }
+
+  // ---- menu names: shown exactly as the POS names them, with spelling slips tidied and sizes grouped
+  const NAME_FIXES = [[/black cuarrant/ig,'Black Currant'],[/buttrscotch|buttersctch|butter scotch/ig,'Butterscotch'],[/banofee alomnd/ig,'Banoffee Almond'],[/kollkata/ig,'Kolkata'],
+    [/\bthik\b/ig,'Thick'],[/\bnuty\b/ig,'Nutty'],[/old vanila\b/ig,'Old Vanilla'],[/hazelnut mouse\b/ig,'Hazelnut Mousse'],[/\bsandae\b/ig,'Sundae'],[/\bkeshar\b/ig,'Kesar'],
+    [/limata\s*\{lime flavour\}/ig,'Limata (Lime)'],[/\brrr\b/ig,'RRR'],[/choco-\s*nut/ig,'Choco-Nut'],[/choco-almond/ig,'Choco-Almond'],[/goraspakh/ig,'Goras Pak'],[/baklawa/ig,'Baklava'],
+    [/dryfruit/ig,'Dry Fruit'],[/pine apple/ig,'Pineapple'],[/icecream/ig,'Ice Cream'],[/\(ice cream\)/ig,'(Ice Cream)'],[/\(b\/c\)/ig,'(B/C)'],[/vanilla\+malai\+lassi/ig,'Vanilla Malai Lassi'],
+    [/chocolae/ig,'Chocolate'],[/pancharatna/ig,'Panchratna'],[/\brabadi\b/ig,'Rabdi'],[/sitaphal/ig,'Sitafal'],[/raj bhog/ig,'Rajbhog'],[/milk shake/ig,'Milkshake'],[/cookie & cream/ig,'Cookies & Cream'],
+    [/freakshake/ig,'Freak Shake'],[/\bkitkat\b/ig,'KitKat'],[/\bchocobar\b/ig,'Choco Bar'],[/\bchoconut\b/ig,'Choco-Nut'],[/\s{2,}/g,' ']];
+  function cleanName(n) { let v = String(n || '').trim(); NAME_FIXES.forEach(f => { v = v.replace(f[0], f[1]); }); return v.replace(/ Ice Cream Ice Cream/i, ' Ice Cream'); }
+  function sizeLabel(t) {
+    let v = String(t).trim(), inner = (v.match(/\(([^()]*)\)/) || [])[1];
+    if (inner && /kg|pav|mini/i.test(inner) && !/^\d+\s*g$/i.test(inner)) v = /kg/i.test(inner) ? inner : v.replace(/\s*\(([^()]*)\)/, ' ($1)');
+    v = v.replace(/1000\s*ml/i, '1 litre').replace(/\b1\s*l\b/i, '1 litre').replace(/(\d)\s*ml\b/i, '$1 ml').replace(/(\d)\s*g\b/i, '$1 g').replace(/(\d|½|¾|\/\d)\s*kg\b/i, '$1 kg').replace(/half kg/i, '½ kg').replace(/1\/2/, '½').replace(/3\/4/, '¾');
+    return v.replace(/\(1 pav\)/i, '(1 pav)').replace(/\(mini\)/i, '(mini)');
+  }
+  function splitSize(name) {
+    let m = name.match(/^(.*?)\s*\(((\d+\s*(g|kg|ml|l|lit|litre))\b[^()]*(\([^()]*\))?)\)\s*$/i);
+    if (m) return [m[1], sizeLabel(m[2])];
+    m = name.match(/^(.*?)\s+(half kg)$/i); if (m) return [m[1], '½ kg'];
+    m = name.match(/^(.*?)\s+(\d+\s*(ml|l|litre|kg|g))$/i); if (m) return [m[1], sizeLabel(m[2])];
+    return [name, ''];
+  }
+  function prepareCats(cats) {
+    const tubCat = cats.find(c => /tub/i.test(c.Name));
+    const out = cats.map(c => ({Name:c.Name, Items:[]}));
+    cats.forEach((c, ci) => c.Items.forEach(i => {
+      const nm = cleanName(i.Name);
+      const target = (tubCat && /\btub$/i.test(nm) && !/tub/i.test(c.Name)) ? out[cats.indexOf(tubCat)] : out[ci];
+      const [base, size] = splitSize(nm);
+      let g = target.Items.find(x => x.Name.toLowerCase() === base.toLowerCase());
+      if (!g) { g = {Name:base, Veg:i.Veg, Price:0, Sizes:[]}; target.Items.push(g); }
+      if (size || g.Sizes.length || g.Price) g.Sizes.push({Size:size || 'Regular', Price:Number(i.Price || 0)});
+      if (!g.Price || (Number(i.Price) && Number(i.Price) < g.Price)) g.Price = Number(i.Price || 0);
+      if (!size && g.Sizes.length === 1 && !g._one) { g._one = true; }
+    }));
+    out.forEach(c => c.Items.forEach(g => { if (g.Sizes.length === 1 && g.Sizes[0].Size === 'Regular') g.Sizes = []; g.Sizes.sort((a, b) => a.Price - b.Price); }));
+    return out.filter(c => c.Items.length);
+  }
+  function visibleCats() {
+    const raw = ((current.data && current.data.Categories) || []).filter(c => !/^\s*(packaging|carry ?bag)/i.test(c.Name) && c.Items && c.Items.length)
+      .map(c => ({Name:c.Name, Items:c.Items.filter(i => !/^(packaged )?(drinking )?water\b/i.test(String(i.Name)))})).filter(c => c.Items.length);
+    return prepareCats(raw);
+  }
   function groupOf(cat) { const g = GROUPS.find(x => x.test.test(cat)); return g ? g.key : 'other'; }
   function catPhoto(cat) {
     if (photos.categories[cat]) return 'assets/menu/' + photos.categories[cat];
     const m = CAT_PHOTO.find(p => p[0].test(cat));
     return 'assets/menu/' + (m ? m[1] : 'cat-scoops') + '.webp';
   }
-  function niceCat(c) { return String(c).toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()).replace(/\bMl\b/g, 'ml').replace(/\bLit\b/g, 'Litre'); }
+  const CAT_NAMES = [[/^4 lit bulk pack$/i,'Bulk Pack (4 litre)'],[/^500 ml family pack$/i,'Family Packs'],[/^700 ml family pack$/i,'Family Packs (700 ml)'],[/^500 ml tub$/i,'Tubs (500 ml)'],[/^water$/i,'Floats'],[/^bar$/i,'Ice Cream Bars'],[/^double sundae$/i,'Double Sundae Delight']];
+  function niceCat(c) { const f = CAT_NAMES.find(x => x[0].test(String(c).trim())); return f ? f[1] : String(c).toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()).replace(/\bMl\b/g, 'ml').replace(/\bLit\b/g, 'Litre'); }
 
   function renderGroups() {
     const box = $('#menuGroups');
@@ -202,7 +248,8 @@
         const art = photo ? '<img src="assets/menu/' + esc(photo) + '" alt="' + esc(i.Name) + '" loading="lazy">' : ART[artFor(c.Name, i.Name)](col);
         return '<article class="item" style="--i:' + Math.min(n++, 24) + ';--c1:' + col[0] + ';--c2:' + col[1] + '"><div class="item-art">' + art + '</div>' +
           '<div class="item-body"><span class="veg' + (i.Veg === false ? ' non' : '') + '" title="' + (i.Veg === false ? 'Contains egg' : 'Vegetarian') + '"></span><span class="item-name">' + esc(i.Name) + '</span>' +
-          (current.live && i.Price ? '<span class="item-price">₹' + Number(i.Price).toLocaleString('en-IN') + '</span>' : '') + '</div></article>';
+          (current.live && i.Price ? '<span class="item-price">' + (i.Sizes.length > 1 ? '<small>from </small>' : '') + '₹' + Number(i.Price).toLocaleString('en-IN') + '</span>' : '') + '</div>' +
+          (i.Sizes.length ? '<div class="sizes">' + i.Sizes.map(z => '<span>' + esc(z.Size) + (current.live && z.Price && i.Sizes.length > 1 ? ' · ₹' + Number(z.Price).toLocaleString('en-IN') : '') + '</span>').join('') + '</div>' : '') + '</article>';
       }).join('') + '</div></section>').join('');
     $('#menuFoot').textContent = current.live ? 'Prices include GST and may differ for delivery apps. Pictures are illustrations unless marked.' : 'Showing item names. Prices are at the counter.';
   }
@@ -253,7 +300,7 @@
     if ('IntersectionObserver' in window) {
       const links = $$('a', nav);
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-45% 0px -50% 0px'});
-      ['story', 'real', 'menu', 'reels', 'outlets', 'franchise'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+      ['story', 'family', 'real', 'menu', 'reels', 'outlets', 'franchise'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
       const lab = $('.labels');
       if (lab) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { lab.classList.add('in'); o.disconnect(); } }), {threshold:.4}).observe(lab);
     } else { const lab = $('.labels'); if (lab) lab.classList.add('in'); }
@@ -272,6 +319,8 @@
     let html = '';
     for (let i = 0; i < 34; i++) html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--c:' + cols[i % cols.length] + ';--r:' + Math.round(Math.random() * 180) + 'deg;--w:' + (10 + Math.round(Math.random() * 10)) + 'px" data-depth="' + (0.2 + Math.random()).toFixed(2) + '"></i>';
     sp.innerHTML = html;
+    const sl = $('.slivers');
+    if (sl) { let h = ''; for (let i = 0; i < 26; i++) h += '<i style="left:' + (2 + Math.random() * 96).toFixed(1) + '%;top:' + (-8 + Math.random() * 60).toFixed(1) + '%;--c:' + (i % 3 === 0 ? '#9fc35a' : i % 3 === 1 ? '#f1dfbb' : '#e0b98a') + ';--r:' + Math.round(Math.random() * 180) + 'deg;--w:' + (12 + Math.round(Math.random() * 12)) + 'px"></i>'; sl.innerHTML = h; }
     // gentle 3D tilt on signature cards
     if (!reduced && window.matchMedia('(hover:hover)').matches) $$('.sig').forEach(card => {
       card.addEventListener('mousemove', e => { const r = card.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; card.style.transform = 'perspective(700px) rotateY(' + (dx * 10) + 'deg) rotateX(' + (-dy * 10) + 'deg)'; });
@@ -322,16 +371,14 @@
     // the newspaper spins in, like an old film headline
     gsap.fromTo('.paper', {rotate:-540, scale:.18, opacity:0}, {rotate:0, scale:1, opacity:1, ease:'power2.out', scrollTrigger:{trigger:'.paper', start:'top 95%', end:'top 25%', scrub:.6}});
     gsap.from('.story-intro h2', {y:60, opacity:0, duration:.9, scrollTrigger:{trigger:'.story', start:'top 75%'}});
-    // horizontal timeline on wide screens
-    ScrollTrigger.matchMedia({
-      '(min-width: 901px)': function () {
-        const tlEl = $('#timeline');
-        const dist = () => Math.max(0, tlEl.scrollWidth - window.innerWidth);
-        gsap.to(tlEl, {x:() => -dist(), ease:'none', scrollTrigger:{trigger:'.timeline-wrap', start:'center center', end:() => '+=' + dist(), pin:true, scrub:.5, invalidateOnRefresh:true}});
-      }
-    });
-    gsap.from('.tl-card', {y:50, opacity:0, duration:.7, stagger:.1, scrollTrigger:{trigger:'.timeline-wrap', start:'top 85%'}});
-    gsap.from('.family-card', {y:50, opacity:0, duration:.7, stagger:.15, scrollTrigger:{trigger:'.family', start:'top 85%'}});
+    // the hands behind every scoop: almond and pista slivers drift down as the section scrolls by
+    $$('.slivers i').forEach((el, i) => gsap.to(el, {y:() => window.innerHeight * (0.8 + (i % 5) * .25), rotate:'+=' + (120 + i * 23), ease:'none', scrollTrigger:{trigger:'.hands', start:'top bottom', end:'bottom top', scrub:.8}}));
+    gsap.from('.hands-lede, .aaji, .gen-row, .hands-close', {y:40, opacity:0, duration:.8, stagger:.12, scrollTrigger:{trigger:'.hands-inner', start:'top 70%'}});
+    gsap.from('.aaji-art svg', {rotate:-25, scale:.6, opacity:0, duration:1, ease:'back.out(1.6)', scrollTrigger:{trigger:'.aaji', start:'top 80%'}});
+    gsap.from('.tree .family-card', {y:60, opacity:0, duration:.7, stagger:.15, ease:'back.out(1.3)', scrollTrigger:{trigger:'.tree', start:'top 80%'}});
+    // timeline: all milestones visible; a line draws across and the cards pop in one after another
+    gsap.from('.timeline', {'--draw':0, duration:1.4, ease:'power2.out', scrollTrigger:{trigger:'.timeline-wrap', start:'top 80%'}});
+    gsap.from('.tl-card', {y:60, opacity:0, duration:.7, stagger:.18, ease:'back.out(1.4)', scrollTrigger:{trigger:'.timeline-wrap', start:'top 85%'}});
     gsap.from('.label-card.plain', {x:-80, rotate:-12, opacity:0, duration:.9, scrollTrigger:{trigger:'.labels', start:'top 80%'}});
     gsap.from('.label-card.babulal', {x:80, rotate:12, opacity:0, duration:.9, delay:.15, scrollTrigger:{trigger:'.labels', start:'top 80%'}});
     gsap.from('.real-copy > *', {y:30, opacity:0, duration:.6, stagger:.08, scrollTrigger:{trigger:'.real', start:'top 75%'}});
@@ -348,7 +395,32 @@
     window.addEventListener('load', () => ScrollTrigger.refresh());
   }
 
+  // A computer usually cannot dial a tel: link, so there the Call buttons show the number to copy instead.
+  function initCall() {
+    const canDial = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.matchMedia('(pointer:coarse)').matches);
+    if (canDial) return;
+    const box = document.createElement('div');
+    box.className = 'call-pop'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-live', 'polite'); box.hidden = true;
+    document.body.appendChild(box);
+    let t;
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="tel:"]');
+      if (!a) return;
+      e.preventDefault();
+      const num = a.getAttribute('href').replace('tel:', '');
+      const nice = num.replace(/^\+91/, '').replace(/(\d{5})(\d{5})/, '$1 $2');
+      box.innerHTML = '<b>Call us on</b><span class="num">+91 ' + esc(nice) + '</span><div><button type="button" class="btn btn-pink" data-copy="' + esc(num) + '">Copy number</button><a class="btn btn-ghost" href="https://wa.me/' + esc(num.replace('+', '')) + '" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="round" data-close aria-label="Close">✕</button></div><small>On a phone, this button rings the number straight away.</small>';
+      box.hidden = false; clearTimeout(t); t = setTimeout(() => { box.hidden = true; }, 15000);
+    });
+    box.addEventListener('click', e => {
+      if (e.target.closest('[data-close]')) { box.hidden = true; return; }
+      const c = e.target.closest('[data-copy]');
+      if (c) { const v = c.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { c.textContent = 'Copied ✓'; }).catch(() => { c.textContent = v; }); }
+    });
+  }
+
   function start() {
+    initCall();
     initChrome();
     renderOutlets();
     initMenu();
