@@ -154,19 +154,20 @@
     $$('#outletTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
     const name = (OUTLETS.find(o => o.id === id) || {}).name || id;
     const cached = store.get('bbMenu:' + id);
-    if (cached && cached.d && Date.now() - cached.at < 6 * 3600000) { current.data = cached.d; current.live = true; status('Live menu for ' + esc(name) + ' · updated ' + ago(cached.at), true); render(); }
-    else status('Loading the ' + esc(name) + ' menu…');
+    // show something straight away: the saved menu, or the built-in list, then swap in the live one
+    if (cached && cached.d) { current.data = cached.d; current.live = true; status('Menu for ' + esc(name) + ' · updated ' + ago(cached.at) + ' · checking for changes…', true); render(); }
+    else { try { current.data = await loadFallback(id); current.live = false; if (current.outlet === id) { status('Menu for ' + esc(name) + ' · checking today\'s list…'); render(); } } catch (e) { status('Loading the ' + esc(name) + ' menu…'); } }
     try {
       const d = await loadLive(id);
       if (current.outlet !== id) return;
       current.data = d; current.live = true;
-      status('Live from the ' + esc(name) + ' counter · prices include GST', true);
+      status('Live from the ' + esc(name) + ' counter', true);
     } catch (e) {
       if (current.outlet !== id) return;
       if (!current.live || !cached) {
-        try { current.data = await loadFallback(id); } catch (e2) { current.data = {Categories:[]}; }
+        try { current.data = current.data || await loadFallback(id); } catch (e2) { current.data = {Categories:[]}; }
         current.live = false;
-        status('Menu for ' + esc(name) + ' · ask at the counter for today\'s prices');
+        status('Menu for ' + esc(name));
       }
     }
     render();
@@ -248,10 +249,10 @@
         const art = photo ? '<img src="assets/menu/' + esc(photo) + '" alt="' + esc(i.Name) + '" loading="lazy">' : ART[artFor(c.Name, i.Name)](col);
         return '<article class="item" style="--i:' + Math.min(n++, 24) + ';--c1:' + col[0] + ';--c2:' + col[1] + '"><div class="item-art">' + art + '</div>' +
           '<div class="item-body"><span class="veg' + (i.Veg === false ? ' non' : '') + '" title="' + (i.Veg === false ? 'Contains egg' : 'Vegetarian') + '"></span><span class="item-name">' + esc(i.Name) + '</span>' +
-          (current.live && i.Price ? '<span class="item-price">' + (i.Sizes.length > 1 ? '<small>from </small>' : '') + '₹' + Number(i.Price).toLocaleString('en-IN') + '</span>' : '') + '</div>' +
-          (i.Sizes.length ? '<div class="sizes">' + i.Sizes.map(z => '<span>' + esc(z.Size) + (current.live && z.Price && i.Sizes.length > 1 ? ' · ₹' + Number(z.Price).toLocaleString('en-IN') : '') + '</span>').join('') + '</div>' : '') + '</article>';
+          '</div>' +
+          (i.Sizes.length ? '<div class="sizes">' + i.Sizes.map(z => '<span>' + esc(z.Size) + '</span>').join('') + '</div>' : '') + '</article>';
       }).join('') + '</div></section>').join('');
-    $('#menuFoot').textContent = current.live ? 'Prices include GST and may differ for delivery apps. Pictures are illustrations unless marked.' : 'Showing item names. Prices are at the counter.';
+    $('#menuFoot').textContent = 'Pictures are illustrations unless marked. Ask at the counter for today\'s flavours.';
   }
   function initMenu() {
     const tabs = $('#outletTabs');
@@ -269,8 +270,11 @@
   function initReels() {
     const track = $('#reelTrack');
     const alts = ['Babulal Badam Shake and Kesar flavours', 'A guest tasting at Babulal', 'Scooping chocolate chip at the counter', 'Shakes being made', 'Inside Babulal Nagpur', 'A night-time scoop', 'Babulal outlet and guests', 'Chocolate sundae on brownie', 'Babulal special triple scoop'];
-    track.innerHTML = alts.map((a, i) => '<div class="reel"><video muted playsinline loop preload="none" poster="assets/video/reel-' + (i + 1) + '.jpg" aria-label="' + esc(a) + '"><source src="assets/video/reel-' + (i + 1) + '.mp4" type="video/mp4"></video><button class="sound" aria-label="Turn sound on">🔇</button></div>').join('');
+    track.innerHTML = alts.map((a, i) => '<div class="reel"><video muted playsinline loop preload="none" data-poster="assets/video/reel-' + (i + 1) + '.jpg" aria-label="' + esc(a) + '"><source src="assets/video/reel-' + (i + 1) + '.mp4" type="video/mp4"></video><button class="sound" aria-label="Turn sound on">🔇</button></div>').join('');
     const vids = $$('video', track);
+    const posterVids = $$('video[data-poster]', track);
+    if ('IntersectionObserver' in window) { const po = new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); posterVids.forEach(v => { v.poster = v.dataset.poster; }); }, { rootMargin: '700px 0px' }); po.observe(track); }
+    else posterVids.forEach(v => { v.poster = v.dataset.poster; });
     if ('IntersectionObserver' in window && !reduced) {
       const io = new IntersectionObserver(es => es.forEach(e => {
         const v = e.target;
@@ -325,8 +329,8 @@
     const fam = document.getElementById('family');
     if (fam && 'IntersectionObserver' in window) {
       const io3 = new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect();
-        import('./assets/js/made3d.js').then(m => { try { m.kancha(document.getElementById('kancha3d')); } catch (e) {} try { m.adkitta(document.getElementById('adkitta3d')); } catch (e) {} }).catch(() => {});
-      }, { rootMargin: '900px 0px' });
+        import('./assets/js/made3d.js?v=1225c').then(m => { setTimeout(() => { try { m.kancha(document.getElementById('kancha3d')); } catch (e) {} setTimeout(() => { try { m.adkitta(document.getElementById('adkitta3d')); } catch (e) {} }, 120); }, 30); }).catch(() => {});
+      }, { rootMargin: '450px 0px' });
       io3.observe(fam);
     }
     // gentle 3D tilt on signature cards
